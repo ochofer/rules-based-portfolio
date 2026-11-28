@@ -100,7 +100,7 @@ def test_the_record_joins_the_resampled_paths_with_the_ruled_sentence():
     import pandas as pd
 
     waiting = _simulations_page(pd.DataFrame({"month": ["2026-10"], "complete": ["to date"], "value_in_units": [100.4]}))
-    assert "From the first month end, 31 October 2026, the record&#x27;s own path is drawn inside the bands." in waiting
+    assert "From the first month end, 31 October 2026, the record&#x27;s own path is drawn among the paths." in waiting
     drawn = _simulations_page(pd.DataFrame({"month": ["2026-10"], "complete": ["yes"], "value_in_units": [100.4]}))
     assert "where the market&#x27;s draw has taken it and is not evidence about the rules" in drawn
 

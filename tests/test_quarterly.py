@@ -17,7 +17,7 @@ WORDS_160 = " ".join(
     ["The top-up was invested on each cycle day of the quarter, and the record shows each order beside the rule "
      "it was placed under. The top-up bought the sleeve furthest below its target weight on each cycle day, and the band "
      "was not reached, so no rebalancing was due. Prices moved within the range the mandate allows for, and the "
-     "worst fall stayed far from the test limit. Costs came from the spread and the commissions, as the table of "
+     "worst fall stayed far from the risk limit. Costs came from the spread and the commissions, as the table of "
      "costs shows by month and source. The look-through moved with the markets, and the shares of the regions and "
      "of the maturity groups drifted a little from those at the start. The reference portfolios moved with the "
      "portfolio, and the difference between them is the cost of placing the orders. A quarter is far too short to "

@@ -219,7 +219,7 @@ def test_the_comparisons_part_on_the_page():
     assert pane.index("is a comparator the portfolio&#x27;s design names, and the benchmark remains the index blend") \
         < pane.index("The global market portfolio&#x27;s weights and funds, by asset class")
     # Its two sources are the first notes of the dashboard's Notes list, cited in order of mention.
-    assert re.findall(r'<sup class="fn"><a href="#note-(\d+)"', pane) == ["1", "2"] and "inside the band" in pane
+    assert re.findall(r'<sup class="fn"><a href="#note-(\d+)"', pane) == ["1", "2"] and "inside the range" in pane
     assert "doi.org" not in pane.split("</h3>", 1)[1].split('<p class="source">', 1)[0]
     assert '<details class="ch-pane" open' not in part
     summary = part.split('<div class="ch-pair">', 1)[0] if '<div class="ch-pair">' in part else part.split('ch-pair', 1)[0]
@@ -227,7 +227,7 @@ def test_the_comparisons_part_on_the_page():
     assert names[:5] == ["The portfolio", "The benchmark, the index blend", "The same rules with the first-ranked funds",
                          "Reference A, the same rules without costs",
                          "Reference B, back to the target weights every cycle day"]  # fmt: skip
-    assert "inside the band" in summary and "the square root of 252" in summary
+    assert "inside the range" in summary and "the square root of 252" in summary
     for word in ("ahead", "behind", "beat", "trail", "outperform", "attribution"):
         assert word not in part.lower(), word
     assert '<select id="comparisons-effects-select" data-chart="comparisons-effects">' in part

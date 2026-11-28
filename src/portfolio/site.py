@@ -544,7 +544,7 @@ def _allocation(w_now, pending: str) -> tuple:
 
 
 def _drawdown(daily: pd.DataFrame, empty) -> tuple:
-    """Chart 4: the drawdown against the mandate's limit, as a positive fall below the previous peak on a reversed
+    """Chart 4: the drawdown against the mandate's risk limit, as a positive fall below the previous peak on a reversed
     axis that runs to the outer bound or deeper."""
     history = daily.iloc[1:] if len(daily) else daily
     traces, annotations = [], []
@@ -586,7 +586,7 @@ def _drawdown(daily: pd.DataFrame, empty) -> tuple:
     note = (f"The worst fall to date is {fmt.pct(worst)}. The mandate's risk limit is tested as 35 per cent, and its outer "
             "bound is 40 per cent. Its test used month-end values, which miss falls that reverse within a month, so the worst daily "
             "fall is at least as deep.")  # fmt: skip
-    card = _card("c4", "Drawdown against the mandate's limit", unit, "outputs/portfolio_daily.csv",
+    card = _card("c4", "Drawdown against the mandate's risk limit", unit, "outputs/portfolio_daily.csv",
                  table=None if empty else table, height=210, empty=empty, note=note)
     chart = None if empty else {"id": "c4", "view": "overview", "traces": traces, "layout": layout,
                                 "layout_narrow": {**narrow, "annotations": annotations + short_labels}}  # fmt: skip
@@ -882,8 +882,8 @@ COMPARATOR_ROLE = {"benchmark": "@index_blend", "reference_a": "@reference_a", "
                    "msci_world": "@comparator_5", "lifestrategy_60": "@comparator_3", "lifestrategy_80": "@comparator_4",
                    "nasdaq100": "@comparator_2", "mag7": "@comparator_6", "market_portfolio": "@comparator_7",
                    "savings": "@savings"}  # fmt: skip
-EFFECT_NAME = {"implementation": "Implementation", "drift": "Drift", "split": "Split", "dollar": "The dollar",
-               "cash": "Cash", "regions": "Regions", "within_regions": "Within each region",
+EFFECT_NAME = {"implementation": "Implementation effect", "drift": "Drift effect", "split": "Split effect",
+               "dollar": "Dollar effect", "cash": "Cash effect", "regions": "Regions", "within_regions": "Within each region",
                "equity_classes": "Equity classes", "bond_classes": "Bond classes",
                "rate_against_yield": "The rate against the bonds' yield", "change_in_yield": "The change in yield",
                "bonds_rest": "The rest of the bond return", "timing": "Timing of contributions",
@@ -948,11 +948,11 @@ SELECTIONS = (("S&P 500", "selection_sp500.csv"), ("MSCI World", "selection_msci
               ("Nasdaq-100", "selection_nasdaq100.csv"))  # fmt: skip
 CHANCE = ("Volatility, worst falls and correlations become informative within months, and differences of return over "
           "years. Over the record's {days} trading days a difference says nothing about either rule set.")  # fmt: skip
-BAND_NOTE = ("The band is the one chance alone produces over the same span: plus or minus twice the tracking error "
+BAND_NOTE = ("The range is the one chance alone produces over the same span: plus or minus twice the tracking error "
              "against the comparator, from daily differences, times the square root of the years. The tracking error "
              "against the comparator, from daily differences, is the standard deviation of the daily differences "
              "between the comparator's return and the portfolio's, times the square root of 252.")  # fmt: skip
-MINIMUM_NOTE = (f"A daily comparator's volatility, correlation, difference and band are shown from its "
+MINIMUM_NOTE = (f"A daily comparator's volatility, correlation, difference and range are shown from its "
                 f"{comparisons_module.MIN_DAILY_RETURNS}th daily return, about a month, and its effects with them.")  # fmt: skip
 
 
@@ -972,10 +972,10 @@ def _diff(x) -> str:
 
 
 def _band(row, unit: bool = False) -> str:
-    """The band chance alone produces, and whether the difference lies inside it, in those words."""
+    """The range chance alone produces, and whether the difference lies inside it, in those words."""
     if pd.isna(row["band"]):
         return "n/a"
-    inside = "inside the band" if row["inside_band"] == "yes" else "outside the band"
+    inside = "inside the range" if row["inside_band"] == "yes" else "outside the range"
     return f"±{round(float(row['band']) * 100, 1):.1f}{' points' if unit else ''}, {inside}"
 
 
@@ -1019,7 +1019,7 @@ def _ratio(x) -> str:
 def _comparison_rows(summary: pd.DataFrame, keys) -> str:
     """Every measure of the comparators of a pane, the portfolio first."""
     columns = ["Comparator", "Time-weighted return", "Money-weighted return", "Volatility", "Worst fall",
-               "Correlation", "Difference, points", "Band, points"]  # fmt: skip
+               "Correlation", "Difference, points", "Range, points"]  # fmt: skip
     rows = []
     for key in ("portfolio", *keys):
         r = summary.loc[key]
@@ -1030,14 +1030,14 @@ def _comparison_rows(summary: pd.DataFrame, keys) -> str:
 
 
 def _differences(summary: pd.DataFrame, shown: list) -> tuple:
-    """One bar per comparator from zero to its difference, over the band chance alone produces, a light bar centred
+    """One bar per comparator from zero to its difference, over the range chance alone produces, a light bar centred
     on zero."""
     names = [COMPARATOR_NAME[k][1] for k in shown]
     band = [fmt.rounded(summary.loc[k, "band"] * 100, 2) for k in shown]
     diff = [fmt.rounded(summary.loc[k, "difference"] * 100, 2) for k in shown]
-    hover = [f"{COMPARATOR_NAME[k][1]}: {_points(summary.loc[k, 'difference'])}<br>Band: {_band(summary.loc[k], True)}<br>"
+    hover = [f"{COMPARATOR_NAME[k][1]}: {_points(summary.loc[k, 'difference'])}<br>Range: {_band(summary.loc[k], True)}<br>"
              f"Volatility {fmt.pct(summary.loc[k, 'volatility'])}, worst fall {_fall(summary.loc[k])}" for k in shown]  # fmt: skip
-    traces = [{"type": "bar", "orientation": "h", "name": "Band chance alone produces", "y": names,
+    traces = [{"type": "bar", "orientation": "h", "name": "Range chance alone produces", "y": names,
                "x": [2 * b for b in band], "base": [-b for b in band], "width": 0.62, "marker": {"color": "@band"},
                **_hover(hover)},
               {"type": "bar", "orientation": "h", "name": "Difference to the portfolio", "y": names, "x": diff,
@@ -1048,7 +1048,7 @@ def _differences(summary: pd.DataFrame, shown: list) -> tuple:
               "margin": {"t": 8}}  # fmt: skip
     rows = [[COMPARATOR_NAME[k][0], _diff(summary.loc[k, "difference"]), _band(summary.loc[k]),
              fmt.pct(summary.loc[k, "volatility"]), _fall(summary.loc[k])] for k in shown]  # fmt: skip
-    headers = ["Comparator", "Difference, points", "Band chance alone produces, points", "Volatility", "Worst fall"]
+    headers = ["Comparator", "Difference, points", "Range chance alone produces, points", "Volatility", "Worst fall"]
     table = _table(headers, rows, numeric=tuple(headers[1:]))
     return traces, layout, table
 
@@ -1071,7 +1071,7 @@ def _ladder(summary: pd.DataFrame, shown: list) -> tuple:
     def hover(k):
         r = summary.loc[k]
         return (f"{COMPARATOR_NAME[k][1]}: volatility {fmt.pct(r['volatility'])}, return {fmt.pct(r['return_time_weighted'], True)}"
-                f"<br>Worst fall {_fall(r)}, band {_band(r, True)}")  # fmt: skip
+                f"<br>Worst fall {_fall(r)}, range {_band(r, True)}")  # fmt: skip
 
     middle = "split_70_30" if "split_70_30" in shown else "reference_a"
     ladder = [k for k in ("split_60_40", middle, "split_80_20", "split_90_10", "split_100_0") if k in shown]
@@ -1098,7 +1098,7 @@ def _ladder(summary: pd.DataFrame, shown: list) -> tuple:
               "annotations": annotations, "shapes": [_hline(0, "@axis")], "margin": {"t": 16}}  # fmt: skip
     rows = [[COMPARATOR_NAME[k][0], fmt.pct(summary.loc[k, "volatility"]), fmt.pct(summary.loc[k, "return_time_weighted"], True),
              _fall(summary.loc[k]), _band(summary.loc[k])] for k in ["portfolio", *shown]]  # fmt: skip
-    headers = ["Comparator", "Volatility", "Return, time-weighted", "Worst fall", "Band chance alone produces, points"]
+    headers = ["Comparator", "Volatility", "Return, time-weighted", "Worst fall", "Range chance alone produces, points"]
     table = _table(headers, rows, numeric=tuple(headers[1:]))
     return traces, layout, table
 
@@ -1204,7 +1204,7 @@ def _effects(summary: pd.DataFrame, effects: pd.DataFrame, keys: list) -> tuple:
     rows += [["The comparator, time-weighted"] + [fmt.pct(summary.loc[k, "return_time_weighted"], True) for k in keys],
              ["The comparator, money-weighted"] + [fmt.pct(summary.loc[k, "return_money_weighted"], True) for k in keys],
              ["Difference, time-weighted, points"] + [_diff(summary.loc[k, "difference"]) for k in keys],
-             ["Band chance alone produces, points"] + [_band(summary.loc[k]) for k in keys],
+             ["Range chance alone produces, points"] + [_band(summary.loc[k]) for k in keys],
              ["The comparator's volatility"] + [fmt.pct(summary.loc[k, "volatility"]) for k in keys],
              ["The comparator's worst fall"] + [_fall(summary.loc[k]) for k in keys]]
     table = _table(columns, rows, numeric=tuple(columns[1:]), wrap_first=True, wrap_head=True)
@@ -1370,11 +1370,11 @@ def comparisons_part(page, summary: pd.DataFrame, daily: pd.DataFrame, effects: 
         rows.append([COMPARATOR_NAME[key][0], fmt.pct(r["return_time_weighted"], True), fmt.pct(r["volatility"]),
                      _fall(r), _diff(r["difference"]), _band(r), _window(r.to_dict() | {"comparator": key})])  # fmt: skip
     columns = ["Comparator", "Return, time-weighted", "Volatility", "Worst fall", "Difference, points",
-               "Band chance alone produces, points", "Window"]  # fmt: skip
+               "Range chance alone produces, points", "Window"]  # fmt: skip
     table = _table(columns, rows, numeric=tuple(columns[1:6]), wrap_first=True, wrap_head=True)
     bench_note = ("The benchmark has values at month ends only, because the bond index has no public daily series. Its "
                   "return runs from the first month end and is shown from the second, and its volatility, worst fall, "
-                  "correlation, difference and band come from monthly values times the square root of 12 and are shown "
+                  "correlation, difference and range come from monthly values times the square root of 12 and are shown "
                   f"from the sixth month end, since a tracking error against the benchmark from fewer monthly differences is "
                   "not an estimate.")  # fmt: skip
     late = [k for k in summary.index if k != "benchmark" and isinstance(summary.loc[k, "first_day"], str)
@@ -1391,10 +1391,10 @@ def comparisons_part(page, summary: pd.DataFrame, daily: pd.DataFrame, effects: 
              extra=table + "".join(f'<p class="note">{_esc(n)}</p>' for n in notes)))  # fmt: skip
 
     traces, layout, diff_table = _differences(summary, shown)
-    diff_card = _card("comparisons-differences", "The difference of each comparator to the portfolio, and its band",
+    diff_card = _card("comparisons-differences", "The difference of each comparator to the portfolio, and its range",
                       _asof(as_of, "Points, comparator minus the portfolio"), "outputs/comparisons.csv", table=diff_table,
                       height=40 * len(shown) + 90,
-                      note="The navy bar is the difference and the light bar the band chance alone produces over the same "
+                      note="The navy bar is the difference and the light bar the range chance alone produces over the same "
                            "span, centred on zero. The benchmark joins at the sixth month end, and a daily comparator at "
                            f"its {comparisons_module.MIN_DAILY_RETURNS}th daily return.")  # fmt: skip
     traces_l, layout_l, ladder_table = _ladder(summary, shown)
@@ -1427,7 +1427,7 @@ def comparisons_part(page, summary: pd.DataFrame, daily: pd.DataFrame, effects: 
                                            target=f"{rule_11.current_target()[config.EQUITY] * 100:.0f}")  # fmt: skip
     pane_notes = {
         "same_rules": ("Reference portfolio A follows the rules at net asset value without costs, so its difference to the "
-                       "portfolio is the implementation cost with the opposite sign. Reference portfolio B goes back to "
+                       "portfolio has the sign of the implementation cost. Reference portfolio B goes back to "
                        "the target weights on every cycle day, so its difference to reference portfolio A is the drift effect. "
                        + ("The same rules with the first-ranked funds holds the first equity fund of the rules' own ranking, "
                           "SPDR MSCI ACWI, which the account does not offer, in place of the held one, and the bond fund held, "
@@ -1484,18 +1484,18 @@ def comparisons_part(page, summary: pd.DataFrame, daily: pd.DataFrame, effects: 
     select = (f'<p class="ch-select"><label for="comparisons-effects-select">Comparator</label> '
               f'<select id="comparisons-effects-select" data-chart="comparisons-effects">{options}</select></p>')  # fmt: skip
     effect_notes = (
-        "Each difference is split into effects computed day by day, summed by month and then over the months. Implementation "
-        "is reference portfolio A's return minus the portfolio's. Drift is reference portfolio B's return minus reference "
-        "portfolio A's. Split is the difference in the equity share of the invested part times the equity fund's return in "
-        "US dollars minus the bond fund's return, and the dollar is the same difference times the gap between the equity "
-        "fund's return in euro and in US dollars, at the ECB's reference rates, so the two sum to the split in euro. The "
-        "fund's other currencies stay inside its dollar return. Cash is the difference in cash weight times the return of "
+        "Each difference is split into effects computed day by day, summed by month and then over the months. The implementation "
+        "effect is reference portfolio A's return minus the portfolio's. The drift effect is reference portfolio B's return "
+        "minus reference portfolio A's. The split effect is the difference in the equity share of the invested part times the equity fund's return in "
+        "US dollars minus the bond fund's return, and the dollar effect is the same difference times the gap between the equity "
+        "fund's return in euro and in US dollars, at the ECB's reference rates, so the two sum to the effect of the split in euro. "
+        "The fund's other currencies stay inside its dollar return. The cash effect is the difference in cash weight times the return of "
         "the invested part.",
         "For a comparator that holds other funds, the difference runs through the two funds held at the comparator's equity "
-        "share without cash, which gives cash, split and the dollar by the same definitions. Regions is the comparator's equity share "
+        "share without cash, which gives the cash, split and dollar effects by the same definitions. Regions is the comparator's equity share "
         "times the sum over the four regions of its weight in the region minus the held equity fund's, times the "
         "region's MSCI index return in euro, Brinson and Fachler's allocation term, with each fund's weights scaled to "
-        "the four regions. A US dollar fund's own currency gap against the held fund's goes to the dollar, and within "
+        "the four regions. A US dollar fund's own currency gap against the held fund's goes to the dollar effect, and within "
         "each region is the rest: the funds' choice of companies inside each region, their costs and their timing "
         "against the indices. The funds and the indices are valued at different times of the day, so a fund's gap "
         "against the indices can reach some tenths of a point on a day and reverse the next. The gap cancels between a "
@@ -1508,10 +1508,10 @@ def comparisons_part(page, summary: pd.DataFrame, daily: pd.DataFrame, effects: 
         "(method/lifestrategy_underlying.csv), and the SPDR funds' come from their holdings by country through "
         "method/msci_regions.csv.",
         "For the global market portfolio, the difference runs through the two funds held at its equity-like share, "
-        "equities, private equity and real estate together, which gives cash, split and the dollar by the same "
+        "equities, private equity and real estate together, which gives the cash, split and dollar effects by the same "
         "definitions. Equity classes is the weight of private equity and of real estate times each fund's return in euro "
         "minus the equity fund's, and bond classes is the weight of each bond class times its fund's return in euro minus "
-        "the bond fund's. Each dollar fund's conversion to euro goes to the dollar, less the equity fund's for an "
+        "the bond fund's. Each dollar fund's conversion to euro goes to the dollar effect, less the equity fund's for an "
         "equity-like class, so the currencies inside a bond fund's dollar return stay in bond classes. Regions and within "
         "each region are zero for it.",
         "For savings, the bond fund's return against the rate is split three ways at the ECB curve's spot rate at the "
@@ -1522,7 +1522,7 @@ def comparisons_part(page, summary: pd.DataFrame, daily: pd.DataFrame, effects: 
         "Timing of contributions is the comparator's money-weighted return minus its time-weighted return, less the "
         "portfolio's. Compounding is the difference of the cumulative returns minus the sum of the daily effects. An "
         "effect that does not apply to a comparator is zero. Effects are in percentage points to two decimals. The table "
-        "carries each comparator's difference, band, volatility and worst fall beside its effects.")  # fmt: skip
+        "carries each comparator's difference, range, volatility and worst fall beside its effects.")  # fmt: skip
     card = _card("comparisons-effects", "Where each difference came from: from the portfolio's money-weighted return to "
                  "the comparator's", _asof(as_of), ("outputs/comparison_effects.csv", "outputs/comparisons.csv",
                  "outputs/comparison_regions.csv"), table=None, wide=True, height=480, note=effect_notes,
@@ -2122,12 +2122,12 @@ def _attribution(page, attribution, as_of):
         page.add("factors", _card("attribution", "The difference to the index blend in three parts", _asof(as_of), None,
                  plot=False, wide=True, kind="table", empty="From the October 2027 month end, when twelve months exist, this table splits the "
                  f"difference to the index blend into three parts that sum to it, over the period of {_ref('c20')}: the portfolio "
-                 "against reference portfolio A, the drift effect, and the tracking difference of the two ETFs."))  # fmt: skip
+                 "against reference portfolio A, reference portfolio A against reference portfolio B, and the tracking difference of the two ETFs."))  # fmt: skip
         return
     r = attribution.iloc[0]
     rows = [["The portfolio against reference portfolio A", "The portfolio's return minus reference portfolio A's",
              fmt.pct(r["portfolio_against_reference_a"], True)],
-            ["Drift effect", "Reference portfolio A's return minus reference portfolio B's", fmt.pct(r["drift_effect"], True)],
+            ["Reference portfolio A against reference portfolio B", "Reference portfolio A's return minus reference portfolio B's", fmt.pct(r["drift_effect"], True)],
             ["Tracking difference, with the day mismatch", "Reference portfolio B's return minus the index blend's",
              fmt.pct(r["tracking_difference"], True)],
             ["The difference to the index blend", "The portfolio's return minus the index blend's", fmt.pct(r["total"], True)]]  # fmt: skip
@@ -2375,10 +2375,10 @@ def _allocation_curve(page, allocation: pd.DataFrame, us: pd.DataFrame = None, s
         rows = [r + [_fall2(by_split.loc[r[0], "worst_fall"]), fmt.pct(by_split.loc[r[0], "growth_per_year"])] for r in rows]
         headers += ["Worst fall, US series", "Growth per year, US series"]
         numeric += ("Worst fall, US series", "Growth per year, US series")
-        title += ", on the global and the US equity series"
+        title += ", on the deciding series and the US series"
         source = (source, "mandate/allocation_check_us_results.csv")
-        note += (" The second curve, in teal, repeats the test with the US stock market in euro in place of the global "
-                 "equity series, with the same bonds, band, splits and months.")  # fmt: skip
+        note += (" The second curve, in teal, repeats the test with the US stock market in euro in place of the deciding "
+                 "series' equity returns, with the same bonds, band, splits and months.")  # fmt: skip
     table = _table(headers, rows, numeric=numeric)
     page.add("method", _card("c21", title,
              "Monthly euro returns, February 1999 to December 2025, rebalanced by the band, splits from 40/60 to 100/0",
@@ -2408,7 +2408,7 @@ def _correlation(page, test: pd.DataFrame, etfs: pd.DataFrame):
              for f, what in ((test, "the test's series"), (etfs, "the ETFs")) if len(f)]  # fmt: skip
     note = ("Monthly returns in euro over rolling windows of 36 months: the allocation test's index series from February "
             "1999, and the two ETFs from March 2019, the first full month of the bond share class, which started on 19 "
-            "February 2019. The test's worst fall and the bootstrap's bands rest on this correlation, which the block "
+            "February 2019. The test's worst fall and the bootstrap's percentiles rest on this correlation, which the block "
             "resampling keeps within each block. The years in which it turned positive are the ones in which bonds did "
             "not offset the falls of equity. The table gives the windows to each December and to the last month.")  # fmt: skip
     page.add("method", _card("c29", "Rolling 36-month correlation of the two sleeves' monthly returns",
@@ -2659,7 +2659,7 @@ def _signed(x) -> str:
 
 
 def _us_test(allocation: pd.DataFrame, us: pd.DataFrame, period: tuple, added) -> tuple:
-    """The worst fall of each split under the band rule, on the global equity series of the allocation test and
+    """The worst fall of each split under the band, on the deciding series of the allocation test and
     on the US stock market, as paired bars."""
     splits = list(allocation["split"])
     us = us.set_index("split").reindex(splits).reset_index()
@@ -2667,7 +2667,7 @@ def _us_test(allocation: pd.DataFrame, us: pd.DataFrame, period: tuple, added) -
     held = [s == held_split for s in splits]
     traces = []
     for frame, name, colour, label in (
-            (allocation, "Global equity series", ["@accent" if h else "@other" for h in held], "global series"),
+            (allocation, "Deciding series", ["@accent" if h else "@other" for h in held], "deciding series"),
             (us, "US stock market", "@us_series", "US stock market")):  # fmt: skip
         traces.append({"type": "bar", "orientation": "h", "name": name, "y": splits,
                        "x": [fmt.rounded(v * 100, 2) for v in frame["worst_fall"]], "marker": {"color": colour},
@@ -2684,20 +2684,20 @@ def _us_test(allocation: pd.DataFrame, us: pd.DataFrame, period: tuple, added) -
     rows = [[s, _fall2(g["worst_fall"]), _fall2(u["worst_fall"]), fmt.pct(g["growth_per_year"]),
              fmt.pct(u["growth_per_year"]), g["within_limit"], u["within_limit"]]
             for s, (_, g), (_, u) in zip(splits, allocation.iterrows(), us.iterrows())]  # fmt: skip
-    columns = ["Split", "Worst fall, global", "Worst fall, US", "Growth per year, global", "Growth per year, US",
-               "Within 35%, global", "Within 35%, US"]  # fmt: skip
+    columns = ["Split", "Worst fall, deciding series", "Worst fall, US", "Growth per year, deciding series",
+               "Growth per year, US", "Within 35%, deciding series", "Within 35%, US"]  # fmt: skip
     table = _table(columns, rows, numeric=tuple(columns[1:5]))
     g70, u70 = allocation.set_index("split").loc["70/30"], us.set_index("split").loc["70/30"]
     first, last, _ = period
-    note = ("The allocation test run again with the US stock market in euro in place of the global equity series, "
-            "with the same bonds, the same band, the same splits and the same months. At 70/30 the global "
+    note = ("The allocation test run again with the US stock market in euro in place of the deciding series' equity returns, "
+            "with the same bonds, the same band, the same splits and the same months. At 70/30 the deciding "
             f"series' worst fall runs from {_month_name(g70['peak'])} to {_month_name(g70['low'])}, and the US "
-            f"series' from {_month_name(u70['peak'])} to {_month_name(u70['low'])}. Rule 1 sets the split on the global "
-            "series alone, and the US series chooses nothing. The global series' "
+            f"series' from {_month_name(u70['peak'])} to {_month_name(u70['low'])}. Rule 1 sets the split on the deciding "
+            "series alone, and the US series chooses nothing. The deciding series' "
             f"{held_split} bar, in the primary ink, is the split held.")  # fmt: skip
     asof = (f"Monthly euro returns, {_month_name(first)} to {_month_name(last)}, rebalanced by the band, splits from "
             "40/60 to 100/0")  # fmt: skip
-    card = _card("c33", "The allocation test on the US stock market: the worst fall of each split beside the global series",
+    card = _card("c33", "The allocation test on the US stock market: the worst fall of each split beside the deciding series",
                  asof, ["mandate/allocation_check_results.csv", "mandate/allocation_check_us_results.csv"],
                  table=table, note=note, height=520,
                  anchor="method-united-states")  # fmt: skip
@@ -2813,7 +2813,7 @@ def _not_done(page, allocation: pd.DataFrame, us_test: pd.DataFrame, daily: pd.D
          "grew popular in the years after 2009, when the US stock market returned {us_after} in dollars, dividends "
          "included, against {rest_after} for the developed markets outside the United States, and over the ten years "
          "from 2000 to 2009 the same two series returned {us_decade} and {rest_decade}.{n3} On the limit, {us_test} repeats the allocation test "
-         "with the US stock market in euro in place of the global series, with the same splits, the same band and "
+         "with the US stock market in euro in place of the deciding series' equity returns, with the same splits, the same band and "
          "the same months: the largest split within 35 per cent is {us_split}, and the worst fall at 70/30 is "
          "{us_fall} per cent, from {us_peak} to {us_low}. {alternative} shows what the same contributions on the same "
          "days would be in {fund}, the S&P 500 ETF that the selection criteria of the rules pick, at its net asset "
@@ -2863,7 +2863,7 @@ def _pp(x) -> str:
 
 
 def _history_band(row) -> str:
-    inside = "inside the band" if row["inside_band"] == "yes" else "outside the band"
+    inside = "inside the range" if row["inside_band"] == "yes" else "outside the range"
     return f"±{float(row['band']) * 100:.2f}, {inside}"
 
 
@@ -2877,8 +2877,8 @@ def _span_name(row) -> str:
 def _history_table(history: pd.DataFrame) -> str:
     """One table of every span of every comparator, in blocks by comparator: the whole test and the two periods per
     year, then each calendar year, each block headed by its unit."""
-    columns = ["Span", "Difference", "Split", "The dollar", "The US stock market in dollars", "Compounding", "Volatility",
-               "Worst fall", "Band chance alone produces"]  # fmt: skip
+    columns = ["Span", "Difference", "Split effect", "Dollar effect", "The US stock market in dollars", "Compounding", "Volatility",
+               "Worst fall", "Range chance alone produces"]  # fmt: skip
     numeric = set(columns[1:])
     head = "".join(f'<th class="num">{_esc(c)}</th>' if c in numeric else f"<th>{_esc(c)}</th>" for c in columns)
     body = []
@@ -2900,13 +2900,13 @@ def _history_table(history: pd.DataFrame) -> str:
 
 def _history_windows(windows: pd.DataFrame) -> tuple:
     """The difference per year of each comparator over rolling windows of ten calendar years, at each window's
-    last year, with the windows' effects, volatility, worst fall and band in its table."""
+    last year, with the windows' effects, volatility, worst fall and range in its table."""
     traces, annotations, ends = [], [], {}
     for name, label in HISTORY_NAME.items():
         own = windows[windows["comparator"] == name]
         x, y = list(own["last_year"]), [fmt.rounded(v * 100, 2) for v in own["difference"]]
         hover = [f"{int(r['first_year'])} to {int(r['last_year'])}<br>{label}: {_pp(r['difference'])} points a year<br>"
-                 f"Band: {_history_band(r)}<br>Volatility {fmt.pct(r['volatility'])}, worst fall {fmt.pct(r['worst_fall'])}"
+                 f"Range: {_history_band(r)}<br>Volatility {fmt.pct(r['volatility'])}, worst fall {fmt.pct(r['worst_fall'])}"
                  for _, r in own.iterrows()]  # fmt: skip
         traces.append({"type": "scatter", "mode": "lines+markers", "name": label, "x": x, "y": y,
                        "line": {"color": HISTORY_ROLE[name], "width": 2}, "marker": {"size": 6, "color": HISTORY_ROLE[name]},
@@ -2925,8 +2925,8 @@ def _history_windows(windows: pd.DataFrame) -> tuple:
     rows = [[f"{int(r['first_year'])} to {int(r['last_year'])}", HISTORY_NAME[r["comparator"]], _pp(r["difference"]),
              _pp(r["split"]), _pp(r["dollar"]), _pp(r["us_stock_market"]), _pp(r["compounding"]), fmt.pct(r["volatility"]),
              fmt.pct(r["worst_fall"]), _history_band(r)] for _, r in windows.iterrows()]  # fmt: skip
-    columns = ["Window", "Comparator", "Difference, points a year", "Split", "The dollar", "The US stock market in dollars",
-               "Compounding", "Volatility", "Worst fall", "Band chance alone produces"]  # fmt: skip
+    columns = ["Window", "Comparator", "Difference, points a year", "Split effect", "Dollar effect", "The US stock market in dollars",
+               "Compounding", "Volatility", "Worst fall", "Range chance alone produces"]  # fmt: skip
     table = _table(columns, rows, numeric=tuple(columns[2:]), wrap_head=True)
     # On a phone the longest label takes two lines, so that it fits beside the plot.
     narrow = [{**a, "text": a["text"].replace("stock market at", "stock market<br>at"), "align": "left"} for a in annotations]
@@ -2948,21 +2948,21 @@ def history_pane(page, history: pd.DataFrame, windows: pd.DataFrame) -> None:
     notes = (
         f"History, in-sample: the allocation test's own monthly euro series from {first} to {last}, with no contributions "
         "and no costs, each split rebalanced by the band of rule 5 at month ends. The comparators are 100/0 and 60/40 on "
-        "the global series and the US stock market at 70/30, the test's US run, with the same bonds and the same band and "
-        "French's US stock market in place of the global equity series. Each row is the comparator's return minus 70/30's.",
-        "Split is the difference in equity weight at the previous month end times the global equity series' return in US "
-        "dollars minus the bonds' return, and the dollar is the same difference times the gap between that series' return "
+        "the deciding series and the US stock market at 70/30, the test's US run, with the same bonds and the same band and "
+        "French's US stock market in place of the deciding series' equity returns. Each row is the comparator's return minus 70/30's.",
+        "The split effect is the difference in equity weight at the previous month end times the deciding series' return "
+        "in US dollars minus the bonds' return, and the dollar effect is the same difference times the gap between that series' return "
         "in euro and in US dollars. For the US stock market at 70/30, the US stock market in dollars is its equity weight "
-        "at the previous month end times the US market's return in dollars less the global series'. Both equity series "
-        "are converted at the same rate, so that comparator's dollar row holds the drift term and the conversion's cross "
-        "term only, and the currencies inside the global series' dollar return stay in that return, as on the record. "
-        "The split of the US stock market at 70/30 is nonzero because the two paths' equity weights drift apart between "
+        "at the previous month end times the US market's return in dollars less the deciding series'. Both equity series "
+        "are converted at the same rate, so that comparator's dollar effect holds the drift term and the conversion's cross "
+        "term only, and the currencies inside the deciding series' dollar return stay in that return, as on the record. "
+        "The split effect of the US stock market at 70/30 is nonzero because the two paths' equity weights drift apart between "
         "rebalancings, and the band triggers on different month ends when the two equity series differ.",
         "Calendar years are cumulative, in points, and 1999 runs from February. The whole test and the two periods are "
         "per year, in points a year: the difference of the two growth rates per year, with each effect as its monthly sum "
         "divided by the span's years. Compounding is the difference less the sum of the effects. It includes the "
         "volatility drag of the more volatile path, which is why it can carry either sign.",
-        "The band chance alone produces is twice the tracking error against the comparator, from monthly differences, "
+        "The range chance alone produces is twice the tracking error against the comparator, from monthly differences, "
         "times the square root of the years for a calendar year, and divided by it for a longer span. Each comparator's "
         "tracking error, from monthly differences, is the standard deviation of its monthly return less 70/30's over the "
         f"whole test, times the square root of 12: {errors}. Volatility and the worst fall are the "
@@ -2980,7 +2980,7 @@ def history_pane(page, history: pd.DataFrame, windows: pd.DataFrame) -> None:
                              "year: the comparator's growth per year minus 70/30's, in points a year. The test's 27 calendar "
                              "years, 1999 from February, give 17 overlapping windows of ten full years, so the chart smooths "
                              "and adds no evidence. The table gives each window's effects per year, the comparator's "
-                             "volatility and worst fall, and the band chance alone produces."))  # fmt: skip
+                             "volatility and worst fall, and the range chance alone produces."))  # fmt: skip
     page.charts.append(chart)
     page.add("method", f'<div class="wide ch-panes">{_pane(HISTORY_PANE[2], HISTORY_PANE[0], HISTORY_PANE[1], table_card + chart_card)}</div>')
 
@@ -3194,11 +3194,11 @@ def simulations(page, history, paths, monthly):
                        "y": [100.0] + [fmt.rounded(v, 1) for v in record["value_in_units"]],
                        "line": {"color": "@accent", "width": 2}, "marker": {"size": 7, "color": "@accent"},
                        "hoverinfo": "skip"})  # fmt: skip
-        record_text = ("The record's path is drawn against the range the sample implies. Its position inside the range says "
+        record_text = ("The record's path is drawn against the paths the sample implies. Its position among them says "
                        "where the market's draw has taken it and is not evidence about the rules, which a record of this "
                        "length cannot give.")  # fmt: skip
     else:
-        record_text = "From the first month end, 31 October 2026, the record's own path is drawn inside the bands."
+        record_text = "From the first month end, 31 October 2026, the record's own path is drawn among the paths."
     layout = {"showlegend": True, "legend": {"traceorder": "normal"},
               "xaxis": {"title": {"text": "Years from the first purchase"}, "range": [0, 10], "dtick": 1},
               "yaxis": {"title": {"text": "Units of the starting amount"}, "rangemode": "tozero"}}  # fmt: skip
@@ -3209,9 +3209,9 @@ def simulations(page, history, paths, monthly):
     table = _table(columns, rows, numeric=tuple(columns[1:]))
     note = ("These are resampled paths and not the portfolio's record: 10,000 paths of the portfolio's value over ten years "
             f"from the first purchase that reuse {SAMPLE} in random twelve-month blocks and assume nothing beyond them, so "
-            "the bands say what that sample implies and not what will happen. Gross of costs, with the top-up of 5 a month and "
+            "the percentiles say what that sample implies and not what will happen. Gross of costs, with the top-up of 5 a month and "
             "the rules applied at each month end, in units of the starting amount, 100. The split is set on this sample, so "
-            f"the paths are in-sample. {record_text} A record below the lower band is a question for the review of the rules "
+            f"the paths are in-sample. {record_text} A record below the 5th percentile is a question for the review of the rules "
             "in October 2027.")  # fmt: skip
     page.add("simulations", _section("Resampled paths", "simulations-paths",
              sub="The portfolio's value over paths resampled from the allocation test's returns"))  # fmt: skip
@@ -3270,8 +3270,8 @@ def _log_quarterly(page, issues, orders):
         items.append(f'<li><a href="{_esc(path)}">Issue {number}, {_esc(period)}</a>{pdfs}'
                      f'<span class="asof">Figures as of {_esc(fmt.day_words(as_of))}, from commit {_esc(commit)}</span></li>')  # fmt: skip
     page.add("log", '<article class="card wide quarterly"><h3>Quarterly reports</h3><p class="note">Each issue is built '
-             "once from the tables at the commit it names and is never rebuilt. A correction goes in the next issue as "
-             f'an erratum.</p><ul class="issues">{"".join(items)}</ul>{_source_line("quarterly", "quarterly/")}</article>')  # fmt: skip
+             "once from the tables at the commit it names and is never rebuilt."
+             f'</p><ul class="issues">{"".join(items)}</ul>{_source_line("quarterly", "quarterly/")}</article>')  # fmt: skip
 
 
 def _log_notes(page, notes_list, next_cycle):
@@ -3417,7 +3417,7 @@ def _part_leads() -> dict:
     """The line under each part's heading, as HTML, some with links to the part's sections."""
     leads = {
         "comparisons": _esc("The record beside comparators that receive the same contributions on the same days, each "
-                            "with its volatility, its worst fall and the band chance alone produces over the same span."),
+                            "with its volatility, its worst fall and the range chance alone produces over the same span."),
         "contributions": _esc("Money paid in against gains and losses, in units of the starting amount."),
         "costs": _esc("What running the portfolio costs, measured against reference portfolio A, which follows the same "
                       "rules at net asset value without costs."),
@@ -3630,7 +3630,7 @@ def _bases(out: dict, simulated: dict, correlation: tuple) -> dict:
                    + ", the ECB's euro reference rate" + (" and euro short-term rate" if "savings" in shown else "")
                    + (", the weights of Doeswijk, Lam and Swinkels (2024)" if "market_portfolio" in shown else "")
                    + f", and {CALC}. Daily from the first purchase on {day(first)}" + (bench if benchmark_shown else "")
-                   + ", each comparator with a band, EUR")  # fmt: skip
+                   + ", each comparator with a range, EUR")  # fmt: skip
     effects = out.get("comparison_effects.csv", pd.DataFrame())
     with_effects = set(effects.loc[effects["period"] == "record", "comparator"]) if len(effects) else set()
     in_effects = [k for k in by_comparator.index if k not in ("portfolio", "benchmark") and k in with_effects]
@@ -3645,7 +3645,7 @@ def _bases(out: dict, simulated: dict, correlation: tuple) -> dict:
                     + (", the weights of Doeswijk, Lam and Swinkels (2024)" if "market_portfolio" in in_effects else "")
                     + ", the ECB's euro reference rate" + (", euro short-term rate and" if "savings" in in_effects else " and")
                     + f" yield curve, and {CALC}. Daily from the first purchase on {day(first)}, summed by month, each "
-                    "comparator with a band, EUR")  # fmt: skip
+                    "comparator with a range, EUR")  # fmt: skip
     classes = pd.read_csv(config.METHOD_DIR / "market_portfolio_weights.csv")["asset_class"].nunique()
     in_funds = (f"{_count_word(classes)} asset classes in "
                 f"{_count_word(market['isin'].nunique() if len(market) else 0)} funds")  # fmt: skip
@@ -3748,13 +3748,13 @@ def _bases(out: dict, simulated: dict, correlation: tuple) -> dict:
                     f"allocation test's two series for {test_only}, the look-through weights of {weights_at}, and {CALC}. "
                     f"Monthly, {NUMBER_WORD[len(stress)].lower()} episodes from {month(stress['from_month_end'].min())} to "
                     f"{month(stress['to_month_end'].max())}, today's portfolio, EUR") if len(stress) else ""),
-        "c26": f"{test}, the allocation test's global equity and euro government bond series, EUR",
-        "c27a": f"{test}, the allocation test's global equity and euro government bond series, EUR",
-        "c27b": f"{test}, the allocation test's global equity and euro government bond series, EUR",
+        "c26": f"{test}, the allocation test's deciding series and euro government bond series, EUR",
+        "c27a": f"{test}, the allocation test's deciding series and euro government bond series, EUR",
+        "c27b": f"{test}, the allocation test's deciding series and euro government bond series, EUR",
         "c28": (f"{TEST}, and {CALC}. Monthly returns of {test_span} resampled in blocks of 12 months into {paths} paths "
                 "of ten years from the first purchase, with the top-up and the rules, units of the starting amount"),
-        "c21": f"{test}, the global and the US equity series beside euro government bonds, EUR",
-        "c33": f"{test}, the global and the US equity series beside euro government bonds, EUR",
+        "c21": f"{test}, the deciding series and the US series beside euro government bonds, EUR",
+        "c33": f"{test}, the deciding series and the US series beside euro government bonds, EUR",
         "c25": (f"{TEST}, and {CALC}. Monthly returns of {test_span} resampled in blocks of 12 months into {paths} paths "
                 f"of ten years, every split from 40/60 to 100/0{boot_extra}, EUR"),
         "c29": ((f"{TEST}, {HELD}, and {CALC}. Monthly, 36-month windows ending {month(test_corr['window_end'].iloc[0])} "

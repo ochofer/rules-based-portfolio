@@ -1,7 +1,7 @@
 """The quarterly report: one page for each calendar quarter, quarterly/YYYY-QN.html, and its archival PDF.
 
 An issue is built once, from the committed tables at a named commit, and never rebuilt: the dashboard moves
-on and the issue stays as it was published. A correction is a dated erratum in the next issue. The page is
+on and the issue stays as it was published. The page is
 printed once to an A4 PDF, quarterly/YYYY-QN_<print date>.pdf, with the print rules of the page's stylesheet,
 so the PDF carries the page's text. The look follows section 11 of the house standard: the period, the stamp
 and the basis first, then the exhibits, the commentary, the monthly notes as issued, the closing sentence and
@@ -548,11 +548,11 @@ class Issue:
     def drawdown(self) -> Exhibit:
         data = self.days[["date", "drawdown_portfolio"]].dropna()
         series = [("", list(data["date"]), [float(v) * 100 for v in data["drawdown_portfolio"]], NAVY, 1.8, False)]
-        limits = [(-config.RISK_LIMIT_TEST * 100, FRAME, "Test limit, 35%"), (-40.0, FRAME, "Outer bound, 40%")]
+        limits = [(-config.RISK_LIMIT_TEST * 100, FRAME, "Risk limit, 35%"), (-40.0, FRAME, "Outer bound, 40%")]
         body = _drawings(lambda w: line_chart(series, self._ticks(), w, "Per cent below the peak", y_range=(-43.0, 1.0),
                                               lines=limits, title="Fall from the previous peak"))  # fmt: skip
         caption = (f"The fall below the previous peak at each valuation day, with contributions removed, against the "
-                   f"mandate's test limit of 35 per cent and its outer bound of 40 per cent. The worst in the quarter is "
+                   f"mandate's risk limit, tested as 35 per cent, and its outer bound of 40 per cent. The worst in the quarter is "
                    f"{fmt.pct(self.row['worst_fall'])}.")  # fmt: skip
         return Exhibit("figure", f"Fall from the previous peak, {self.period_words()}", caption, body,
                        ("outputs/portfolio_daily.csv",), "Real money. Daily values, which miss falls that reverse within a day.")
@@ -641,7 +641,7 @@ class Issue:
         if pd.Timestamp(r["period_end"]) > self.last:
             return None
         rows = [["The portfolio against reference portfolio A", fmt.pct(r["portfolio_against_reference_a"], True)],
-                ["Drift effect", fmt.pct(r["drift_effect"], True)],
+                ["Reference portfolio A against reference portfolio B", fmt.pct(r["drift_effect"], True)],
                 ["Tracking difference, with the day mismatch", fmt.pct(r["tracking_difference"], True)],
                 ["The difference to the index blend", fmt.pct(r["total"], True)]]  # fmt: skip
         caption = (f"From {_words_day(r['period_start'])} to {_words_day(r['period_end'])}, {int(r['months'])} months: "
@@ -674,17 +674,6 @@ def _terms(root: Path, text: str) -> list:
         if m and re.search(r"(?<![\w-])" + re.escape(m.group(1)) + r"(?:s|es)?(?![\w-])", text, re.I):
             found.append((m.group(1)[0].upper() + m.group(1)[1:], m.group(2).replace("`", "")))
     return found
-
-
-def _errata(root: Path, quarter: pd.Period) -> str:
-    path = root / FOLDER / f"{label(quarter)}-errata.csv"
-    if not path.exists():
-        return ""
-    frame = pd.read_csv(path)
-    items = " ".join(f"{html.escape(str(r['exhibit']))} of issue {int(r['issue'])}, {html.escape(str(r['figure']))}, read "
-                     f"{html.escape(str(r['old']))}, should read {html.escape(str(r['new']))}. Corrected "
-                     f"{_words_day(r['corrected'])}." for _, r in frame.iterrows())  # fmt: skip
-    return f'<div class="rp-errata"><strong>Errata</strong> {items}</div>'
 
 
 def image_size(path: Path) -> tuple:
@@ -753,7 +742,7 @@ def build(root: Path, quarter: pd.Period, commit: str) -> str:
         notes_html.append(f'<div class="rp-note"><h3>{html.escape(heading)}</h3>'
                           + "".join(f"<p>{html.escape(p)}</p>" for p in paragraphs) + "</div>")  # fmt: skip
     main = (f'<p class="rp-kicker">Rules-based portfolio &middot; Quarterly report</p><h1>{html.escape(issue.period_words())}</h1>'
-            f'<p class="rp-stamp">{stamp}</p><dl class="rp-basis">{basis}</dl>{_errata(root, quarter)}'
+            f'<p class="rp-stamp">{stamp}</p><dl class="rp-basis">{basis}</dl>'
             + "".join(blocks)
             + f'<h2>Commentary</h2>{commentary}<p class="rp-sign">{AUTHOR}, {_words_day(issue.commentary.dated)}</p>'
             + "<h2>Monthly notes, as issued</h2>" + ("".join(notes_html) if notes_html else '<p class="prose">No cycle day fell in the quarter after the first purchase, so no monthly note was due.</p>')

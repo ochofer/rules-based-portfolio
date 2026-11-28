@@ -51,7 +51,7 @@ def test_the_values_in_the_text_are_computed_from_the_committed_files():
             "2000 to February 2003") in html  # fmt: skip
     assert "would be in An S&amp;P 500 fund, the S&amp;P 500 ETF" in html
     assert "The section answers the questions readers ask most, and it changes no rule." in html and "Added on" not in html
-    assert "Rule 1 sets the split on the global series alone, and the US series chooses nothing." in html
+    assert "Rule 1 sets the split on the deciding series alone, and the US series chooses nothing." in html
 
 
 def test_the_sentence_on_the_us_market_is_written_from_the_committed_periods():
@@ -117,7 +117,7 @@ def test_the_us_exhibit_pairs_the_two_series_and_holds_the_global_split_in_the_a
     assert [c for c, s in zip(world["marker"]["color"], world["y"]) if c == "@accent"] == ["@accent"]
     assert world["marker"]["color"][world["y"].index("70/30")] == "@accent" and usa["marker"]["color"] == "@us_series"
     assert chart["layout"]["barmode"] == "group" and [s["x0"] for s in chart["layout"]["shapes"]] == [35, 40]
-    assert "At 70/30 the global series&#x27; worst fall runs from August 2000 to March 2003, and the US series&#x27; from August 2000 to February 2003." in card
+    assert "At 70/30 the deciding series&#x27; worst fall runs from August 2000 to March 2003, and the US series&#x27; from August 2000 to February 2003." in card
 
 
 def test_the_alternative_exhibit_ranks_neither_line_and_gives_the_gap_with_its_sign():

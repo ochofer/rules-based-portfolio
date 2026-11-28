@@ -24,8 +24,6 @@ a { color: var(--link); text-underline-offset: .18em; text-decoration-color: rgb
 .rp-basis { background: var(--tint); margin: 0 0 18px; padding: 12px 16px; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 16px; font-size: 14px; }
 .rp-basis dt { color: var(--ink2); font-weight: 600; }
 .rp-basis dd { margin: 0; }
-.rp-errata { border-left: 3px solid var(--warn); padding: 6px 0 6px 14px; margin: 0 0 18px; font-size: 14px; }
-.rp-errata strong { color: var(--warn); }
 .rp h2 { font-size: 1.5rem; margin: 36px 0 8px; }
 .rp p.prose, .rp-note p { max-width: 75ch; }
 .rp-ex { margin: 22px 0 30px; }
@@ -75,14 +73,14 @@ a { color: var(--link); text-underline-offset: .18em; text-decoration-color: rgb
   .rp-kicker { font-size: 10pt; margin-top: 8mm; }
   .rp h1 { font-size: 22pt; }
   .rp-stamp { font-size: 8.5pt; }
-  .rp-basis, .rp-errata, .rp-terms { font-size: 9pt; }
+  .rp-basis, .rp-terms { font-size: 9pt; }
   .rp h2 { font-size: 14pt; margin-top: 8mm; break-after: avoid; }
   .rp-ex h3, .rp-note h3 { font-size: 10.5pt; break-after: avoid; }
   .rp-ex .cap, .rp-ex .basis { font-size: 9pt; }
   .rp-ex .src { font-size: 8pt; }
   .rp-ex .src code { font-size: 8pt; }
   .rp table { font-size: 9pt; }
-  .rp-ex, .rp-basis, .rp-errata, .rp-sign, tr { break-inside: avoid; }
+  .rp-ex, .rp-basis, .rp-sign, tr { break-inside: avoid; }
   p { orphans: 3; widows: 3; }
   .rp-scroll { overflow: visible; }
   .rp-wide { display: block; }
