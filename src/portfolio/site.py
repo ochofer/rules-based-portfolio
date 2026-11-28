@@ -1334,7 +1334,7 @@ def _managed_card(summary: pd.DataFrame, fees: pd.DataFrame, as_of) -> str:
             "manages index funds for its clients in Rabo Beheerd Beleggen Basis, in four profiles from Defensief to Zeer "
             "Offensief, and its brochure and Risicometer give Offensief 70 and 30 per cent in equity and bonds. Its costs are read from Rabobank's published cost overview at each build: the basic "
             "service and the portfolio management are each charged a quarter at a time on the first 100,000 euro "
-            "invested, as the overview's examples show, and the funds' own costs are the range the overview states.")  # fmt: skip
+            "invested, as the overview's examples show, and the funds' own costs run from the lowest to the highest figure the overview states.")  # fmt: skip
     after = ""
     if implementation is not None:
         after = (f" The portfolio's implementation cost since the first purchase, {_esc(f'{implementation:.1f}'.replace('-', fmt.MINUS))} "
@@ -2298,7 +2298,7 @@ def _sources_text(allocation: pd.DataFrame, comparison: pd.DataFrame = None, mat
             f"{p1(rest.max())} are not measured. Among those differences, MSCI's Pacific enters as one index, with "
             "Japan's share of it as it was in each month, where French's series holds Japan and Asia Pacific ex Japan "
             f"at their weights of {day.day} {day:%B %Y}, and MSCI Europe prices Israel, which French's series leaves "
-            "out. Each MSCI range runs from a series with an estimated dividend before "
+            "out. Each pair of MSCI figures runs from a series with an estimated dividend before "
             "December 2000 to one without. With the bond at 5 years in place of 7 the test gives "
             f"{shorter['largest_split_within_limit']} ({p2(shorter['worst_fall_70_30'])} per cent).")  # fmt: skip
     if len(record):
@@ -2877,7 +2877,7 @@ def _span_name(row) -> str:
 def _history_table(history: pd.DataFrame) -> str:
     """One table of every span of every comparator, in blocks by comparator: the whole test and the two periods per
     year, then each calendar year, each block headed by its unit."""
-    columns = ["Span", "Difference", "Split effect", "Dollar effect", "The US stock market in dollars", "Compounding", "Volatility",
+    columns = ["Span", "Difference", "Split effect", "Dollar effect", "US stock market effect", "Compounding", "Volatility",
                "Worst fall", "Range chance alone produces"]  # fmt: skip
     numeric = set(columns[1:])
     head = "".join(f'<th class="num">{_esc(c)}</th>' if c in numeric else f"<th>{_esc(c)}</th>" for c in columns)
@@ -2925,7 +2925,7 @@ def _history_windows(windows: pd.DataFrame) -> tuple:
     rows = [[f"{int(r['first_year'])} to {int(r['last_year'])}", HISTORY_NAME[r["comparator"]], _pp(r["difference"]),
              _pp(r["split"]), _pp(r["dollar"]), _pp(r["us_stock_market"]), _pp(r["compounding"]), fmt.pct(r["volatility"]),
              fmt.pct(r["worst_fall"]), _history_band(r)] for _, r in windows.iterrows()]  # fmt: skip
-    columns = ["Window", "Comparator", "Difference, points a year", "Split effect", "Dollar effect", "The US stock market in dollars",
+    columns = ["Window", "Comparator", "Difference, points a year", "Split effect", "Dollar effect", "US stock market effect",
                "Compounding", "Volatility", "Worst fall", "Range chance alone produces"]  # fmt: skip
     table = _table(columns, rows, numeric=tuple(columns[2:]), wrap_head=True)
     # On a phone the longest label takes two lines, so that it fits beside the plot.
@@ -2952,7 +2952,7 @@ def history_pane(page, history: pd.DataFrame, windows: pd.DataFrame) -> None:
         "French's US stock market in place of the deciding series' equity returns. Each row is the comparator's return minus 70/30's.",
         "The split effect is the difference in equity weight at the previous month end times the deciding series' return "
         "in US dollars minus the bonds' return, and the dollar effect is the same difference times the gap between that series' return "
-        "in euro and in US dollars. For the US stock market at 70/30, the US stock market in dollars is its equity weight "
+        "in euro and in US dollars. For the US stock market at 70/30, the US stock market effect is its equity weight "
         "at the previous month end times the US market's return in dollars less the deciding series'. Both equity series "
         "are converted at the same rate, so that comparator's dollar effect holds the drift term and the conversion's cross "
         "term only, and the currencies inside the deciding series' dollar return stay in that return, as on the record. "

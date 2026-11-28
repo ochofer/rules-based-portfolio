@@ -103,6 +103,7 @@ The definition of every term the dashboard and the guide use in a sense of their
 - **Tracking difference**: an ETF's return minus its index's return over a calendar year, in percentage points.
 - **Tracking error**: the standard deviation of the difference between the portfolio's return and a named reference's, as a figure for a year. The tracking error against a comparator is taken from daily differences, times the square root of 252.
 - **Trading day**: a day on which Xetra, the Frankfurt exchange where both ETFs are listed in euro, is open.
+- **US stock market effect**: in the history pane, for the comparator that holds the US stock market in place of the deciding series' equity returns, its equity weight at the previous month end times the US market's return in US dollars less the deciding series' return in US dollars.
 - **Value at risk**: the loss over one month at 95 per cent at today's weights. It is given historical or normal. The historical figure is the sixth worst month of the 120-month window, a loss reached or exceeded in six months of the 120, and the normal figure comes from the normal distribution with the estimated volatility.
 - **Weight**: a sleeve's value divided by the portfolio's.
 - **Within each region**: what a comparator's difference to the two ETFs held at its equity share leaves after regions and the dollar: the choice of companies inside each region, the funds' costs and their timing against the indices.
