@@ -275,7 +275,7 @@ def _label(x, y, text, xref="x", yref="y", anchor="left", role="@ink2", xshift=6
 
 # The mandate's two limits on a chart of falls: the full label at width, a short one on a phone. A limit is a
 # dashed line with its label at the end.
-LIMIT_LABELS = ((35, "Test limit of the mandate, 35%", "Test limit, 35%"), (40, "Outer bound, 40%", "Outer bound, 40%"))
+LIMIT_LABELS = ((35, "Risk limit of the mandate, 35%", "Risk limit, 35%"), (40, "Outer bound, 40%", "Outer bound, 40%"))
 FALL_AXIS_ROOM = 1.08  # the axis runs a little past its deepest tick, so the tick's label clears the dates
 
 
@@ -583,8 +583,8 @@ def _drawdown(daily: pd.DataFrame, empty) -> tuple:
     table = _table(["Date", "Portfolio", "Index blend"], rows, numeric=("Portfolio", "Index blend"))
     unit = (f"Per cent below the previous peak, daily, {_span(daily['date'].iloc[0], daily['date'].iloc[-1])}"
             if len(daily) else "Per cent below the previous peak, daily")  # fmt: skip
-    note = (f"The worst fall to date is {fmt.pct(worst)}. The mandate's test limit is 35 per cent and its outer bound 40 "
-            "per cent. Its test used month-end values, which miss falls that reverse within a month, so the worst daily "
+    note = (f"The worst fall to date is {fmt.pct(worst)}. The mandate's risk limit is tested as 35 per cent, and its outer "
+            "bound is 40 per cent. Its test used month-end values, which miss falls that reverse within a month, so the worst daily "
             "fall is at least as deep.")  # fmt: skip
     card = _card("c4", "Drawdown against the mandate's limit", unit, "outputs/portfolio_daily.csv",
                  table=None if empty else table, height=210, empty=empty, note=note)
@@ -2378,7 +2378,7 @@ def _allocation_curve(page, allocation: pd.DataFrame, us: pd.DataFrame = None, s
         title += ", on the global and the US equity series"
         source = (source, "mandate/allocation_check_us_results.csv")
         note += (" The second curve, in teal, repeats the test with the US stock market in euro in place of the global "
-                 "equity series, with the same bonds, band rule, splits and months.")  # fmt: skip
+                 "equity series, with the same bonds, band, splits and months.")  # fmt: skip
     table = _table(headers, rows, numeric=numeric)
     page.add("method", _card("c21", title,
              "Monthly euro returns, February 1999 to December 2025, rebalanced by the band, splits from 40/60 to 100/0",
@@ -2520,7 +2520,7 @@ def method(page, allocation: pd.DataFrame, selection: pd.DataFrame, rules_html: 
                   "fund return minus index return, from the issuers' factsheets", "method/selection_tracking_difference.csv",
                   plot=False, table=table, wide=True, anchor="method-selection", kind="figure",
                   note="Tracking difference is the fund's calendar-year return minus "
-                  "the return of its index, so a higher figure means a smaller shortfall. Each mark is one year, with the "
+                  "the return of its index, so a negative figure closer to zero means a fund that fell short of its index by less. Each mark is one year, with the "
                   "shape given in the legend, and the bar is the three-year average. The funds are numbered in the rank order that the rules give as "
                   "fixed before the funds were compared: equity ETFs by "
                   "Irish domicile, then the highest average tracking difference, then the lowest "
@@ -2690,7 +2690,7 @@ def _us_test(allocation: pd.DataFrame, us: pd.DataFrame, period: tuple, added) -
     g70, u70 = allocation.set_index("split").loc["70/30"], us.set_index("split").loc["70/30"]
     first, last, _ = period
     note = ("The allocation test run again with the US stock market in euro in place of the global equity series, "
-            "with the same bonds, the same band rule, the same splits and the same months. At 70/30 the global "
+            "with the same bonds, the same band, the same splits and the same months. At 70/30 the global "
             f"series' worst fall runs from {_month_name(g70['peak'])} to {_month_name(g70['low'])}, and the US "
             f"series' from {_month_name(u70['peak'])} to {_month_name(u70['low'])}. Rule 1 sets the split on the global "
             "series alone, and the US series chooses nothing. The global series' "
@@ -2813,7 +2813,7 @@ def _not_done(page, allocation: pd.DataFrame, us_test: pd.DataFrame, daily: pd.D
          "grew popular in the years after 2009, when the US stock market returned {us_after} in dollars, dividends "
          "included, against {rest_after} for the developed markets outside the United States, and over the ten years "
          "from 2000 to 2009 the same two series returned {us_decade} and {rest_decade}.{n3} On the limit, {us_test} repeats the allocation test "
-         "with the US stock market in euro in place of the global series, with the same splits, the same band rule and "
+         "with the US stock market in euro in place of the global series, with the same splits, the same band and "
          "the same months: the largest split within 35 per cent is {us_split}, and the worst fall at 70/30 is "
          "{us_fall} per cent, from {us_peak} to {us_low}. {alternative} shows what the same contributions on the same "
          "days would be in {fund}, the S&P 500 ETF that the selection criteria of the rules pick, at its net asset "
@@ -2840,8 +2840,7 @@ def _not_done(page, allocation: pd.DataFrame, us_test: pd.DataFrame, daily: pd.D
     us_card, us_chart = _us_test(allocation, us_test, period, added)
     alt_card, alt_chart = _alternative(daily, fund)
     paragraphs = [f'<p class="part"><b>{_esc(label)}</b> {_esc(body).format(**fields)}</p>' for label, body in parts]
-    dated = (f"Added on {fmt.day_words(added)}, after the first cycle day, in answer to the questions readers ask "
-             "most. The rules are unchanged.")  # fmt: skip
+    dated = "The section answers the questions readers ask most, and it changes no rule."  # fmt: skip
     page.add("method", f'<article class="card wide essay" id="method-not-done"><h3>What the portfolio does not do, '
              f'and why</h3><p class="asof">{_esc(dated)}</p>{"".join(paragraphs[:2])}<div class="ch-pair">{us_card}{alt_card}</div>'
              f'{"".join(paragraphs[2:])}<p class="label">Notes</p><ol class="notes">{NOTE_LIST}</ol></article>', us_chart)  # fmt: skip
@@ -3858,8 +3857,8 @@ def build(out_dir: Path = None) -> Path:
     held = rule_11.current_target()
     lead = (f"A real-money portfolio run under written rules{since}, with a target of {_whole(held[config.EQUITY])} per "
             f"cent in a global equity ETF and {_whole(held[config.BONDS])} per cent in a euro government bond ETF, funded "
-            "by a starting amount and a fixed monthly top-up. Every "
-            "figure of the record is computed from the ledger and the issuers' published data.")  # fmt: skip
+            "by a starting amount and a fixed monthly top-up. Every figure is computed from the ledger, the private list of "
+            "every contribution and order, and from the issuers' published data.")  # fmt: skip
     menu = quarterly_module.site_menu()
     documents = (f'<a href="{config.REPOSITORY_URL}/blob/main/rules/RULES.md">Rules</a>'
                  f'<a href="{config.REPOSITORY_URL}/blob/main/mandate/MANDATE.md">Mandate</a>'

@@ -1,6 +1,6 @@
 # Rules-based portfolio
 
-I run a real-money portfolio under written rules: 70 per cent in a global equity ETF and 30 per cent in a euro government bond ETF, funded by a starting amount and a fixed monthly top-up. The mandate states the objective and the risk limit, and the split is derived from that limit by a test on monthly data from 1999 to 2025, the *allocation test*. The orders follow from the rules, and every *departure*, i.e., every order placed or left unplaced other than as the rules require, is kept in a register. The rules were fixed before the first order and are tagged `rules-v1.0`. Rule 11, added by amendment and tagged `rules-v1.1`, moves the target weights with the allocation test from the cycle day of 5 January 2027.
+I run a real-money portfolio under written rules: 70 per cent in a global equity ETF and 30 per cent in a euro government bond ETF, funded by a starting amount and a fixed monthly top-up. I wrote a mandate that states the objective and the risk limit, and derived the split from that limit by a test on monthly data, the *allocation test*. I fixed the rules before the first order. The orders follow from the rules, and I keep every *departure*, i.e., every order placed or left unplaced other than as the rules require, in a register. Rule 11, which I added by amendment, lets the allocation test move the target weights.
 
 Each sleeve is an ETF, and the record looks through both to the companies and bonds inside them.
 
@@ -10,13 +10,13 @@ The [dashboard](https://www.carlohofer.com/rules-based-portfolio/) is rebuilt ev
 
 On the cycle day, the 5th of each month or the first trading day after it when the 5th is not one, the weights are computed from the ledger. The top-up, with any cash left from earlier orders, is spent on the sleeve furthest below its target weight, up to that target weight, and any remainder on the other sleeve up to its target weight. If the equity weight is then below 65 or above 75 per cent, the portfolio is brought back to 70/30 the same day. Nothing else triggers an order, and a fall in prices does not pause the cycle. From the cycle day of 5 January 2027, rule 11 moves the target weights when the allocation test, run again at each month end on the equity ETF's weights by region, gives the same split, other than the target, at two month ends in a row, and no order follows from the change itself. At most five orders are placed in a month, each between 15:45 and 17:00 Amsterdam time on a trading day.
 
-A rule changes only by a dated amendment, which applies from the first cycle day at least 30 days after it is committed, and a correction that changes an order counts as an amendment. `rules/RULES.md` dates every amendment and erratum.
+A rule changes only by a dated amendment, which applies from the first cycle day at least 30 days after it is committed, and any change of wording that changes an order counts as an amendment. The tag `rules-v1.0` marks the rules as I fixed them before the first order, and `rules-v1.1` the rules with rule 11; `rules/RULES.md` dates every change to the rules.
 
 On each cycle day a *cycle report*, `cycles/YYYY-MM.md`, is written before any order, with each rule that bears on the proposed orders, its figure and a pass or a fail. From the cycle day of 7 December 2026 it is committed and pushed before the first order of the day, and the line after the orders, which compares them with the proposal, is a second commit, so that the history shows the order. A *monthly note* of 120 to 200 words follows in `notes/YYYY-MM.md`, written by hand.
 
 ## The split
 
-The mandate's risk limit is a worst fall of about one third, tested as 35 per cent, and the allocation test measures each split's worst fall on monthly euro returns from February 1999 to December 2025. Its *deciding series* for equity is Kenneth French's market returns for five regions at the equity ETF's weights by region, and two MSCI series stand beside it and choose nothing. At the equity ETF's weights by region of 13 November 2026, 70/30's worst fall is 34.55 per cent on the deciding series, 0.45 points inside the limit, and 35.75 to 36.53 per cent on the two MSCI series, so the test does not decide between 70/30 and 65/35 across the two sources. On the deciding series 65/35 is also the result if the limit is read as one third, 33.3 per cent, or if the bond's maturity is five years in place of the test's seven. Rule 1 sets the target at 70/30, on the deciding series alone. The tables of the allocation test that were added after its outcome was known are marked as such in `mandate/allocation_check.py`, and none of them chooses anything.
+The mandate's risk limit is a worst fall of about one third, tested as 35 per cent, and the allocation test measures each split's worst fall on monthly euro returns from February 1999 to December 2025. Its *deciding series* for equity is Kenneth French's market returns for five regions at the equity ETF's weights by region, and two MSCI series stand beside it and choose nothing. At the equity ETF's weights by region of 13 November 2026, 70/30's worst fall is 34.55 per cent on the deciding series, 0.45 points inside the limit, and 35.75 to 36.53 per cent on the two MSCI series, so the test does not decide between 70/30 and 65/35 across the two sources. On the deciding series 65/35 is also the result if the limit is read as one third, 33.3 per cent, or if the bond's maturity is five years in place of the test's seven. Rule 1 sets the target at 70/30, on the deciding series alone.
 
 ## What the record measures
 
@@ -31,7 +31,7 @@ The portfolio's benchmark is the *index blend*, i.e., MSCI ACWI net total return
 The Comparisons part of the Performance view sets the record beside *comparators*, i.e., portfolios that receive the same contributions on the same days, in euro and without costs:
 
 - the benchmark and the two reference portfolios
-- the same rules with the first-ranked equity fund, and the same two ETFs at 100/0, 90/10, 80/20 and 60/40, each with its band five points either side of the target, and at 70/30 held fixed once rule 11 changes the target weights
+- the same rules with the first-ranked funds, and the same two ETFs at 100/0, 90/10, 80/20 and 60/40, each with its band five points either side of the target, and as 70/30 fixed once rule 11 changes the target weights
 - one fund in place of the two: the S&P 500 alternative, i.e., one S&P 500 ETF, an MSCI World fund, Vanguard's LifeStrategy 60% and 80% Equity, a Nasdaq-100 fund and the Mag7 fund
 - the global market portfolio, every asset class at its share of the world's invested market value by the weights of Doeswijk, Lam and Swinkels for the end of 2023, held through one ETF per class
 - savings at the euro short-term rate
@@ -41,7 +41,7 @@ Each fund was fixed, with its ISIN and the date, in `method/` before its values 
 
 ## What is published and what is not
 
-The repository publishes weights, percentages, the metrics the program computes and the charts drawn from them. A contribution appears only as a share of the portfolio. Euro amounts, units and the broker's statements are kept private and never committed. After each quarter a report is published in `quarterly/`, as a page and a PDF printed from it, and neither is rebuilt later: a correction goes in the next issue as an erratum.
+The repository publishes weights, percentages, the metrics the program computes and the charts drawn from them. A contribution appears only as a share of the portfolio. Euro amounts, units and the broker's statements are kept private and never committed. After each quarter a report is published in `quarterly/`, as a page and a PDF printed from it, and neither is rebuilt later.
 
 Executed prices, fees and units come from the broker's statements, which are also the monthly check on the ledger. The portfolio and the reference portfolios are valued at the net asset values the ETF issuers publish, the equity ETF's converted from US dollars at the ECB reference rate of the same day or the last one before it. The look-through uses the issuers' holdings files, and the bond sleeve's credit ratings and duration are those of the issuer's monthly factsheet, with its date. The risk estimates use MSCI's month-end levels of its regional indices in euro and the ECB's yield curve of euro area government bonds, and the comparators use the net asset values their issuers publish. The ongoing costs are those of the two ETFs' key information documents. Every source is cached locally and not redistributed, and only the figures computed from them are published. The bid and ask recorded with each order are the quotes Tradegate Exchange showed at the time, saved before the order, and each order's half-spread is measured against them.
 
@@ -65,7 +65,7 @@ Executed prices, fees and units come from the broker's statements, which are als
 | `mandate/simulations.py`, `mandate/simulation_*.csv` | The bootstrap of the allocation test and the rules applied to its returns and to resampled paths, and the three tables the dashboard draws |
 | `mandate/sleeve_correlation.csv` | The rolling 36-month correlation of the two sleeves in the allocation test |
 | `mandate/REVIEW_2027.md` | The agenda of the review of the rules in October 2027 |
-| `rules/RULES.md` | The eleven rules, the two ETFs, how they were chosen, and every dated amendment and erratum |
+| `rules/RULES.md` | The eleven rules, the two ETFs, how they were chosen, and every dated change to the rules |
 | `src/portfolio/` | The program, which checks the ledger, computes the orders the rules require on a cycle day, and builds the record and the dashboard |
 | `tests/` | The program's tests, run on invented ledgers and simulated returns |
 | `outputs/` | The figures the dashboard draws, i.e., weights, percentages, basis points, loadings and indices, and the comparisons |
@@ -73,7 +73,7 @@ Executed prices, fees and units come from the broker's statements, which are als
 | `outputs/allocation_record.csv` | The allocation test run again at each month end from 30 November 2026, each row written once before the rules are applied on the next cycle day. Rule 11 is applied to these readings |
 | `outputs/allocation_targets.csv` | One row for each cycle day from 5 January 2027, kept as first written: the two month ends rule 11 uses, their readings, the target weights before and after, and the band in force |
 | `cycles/`, `notes/` | The cycle report of each cycle day and the monthly note |
-| `quarterly/` | The quarterly reports, each built once from the commit it names and never rebuilt, with its PDF and any errata |
+| `quarterly/` | The quarterly reports, each built once from the commit it names and never rebuilt, with its PDF |
 | `method/` | The fixed tables the program applies, e.g., MSCI's regions, the ETF selection, the funds of the comparisons with the date each was fixed, and the controls |
 | `guide/` | The guide to the dashboard: its text, the page built from it and its PDF |
 | `index.html`, `site/` | The dashboard and the style it is built with |
@@ -103,7 +103,7 @@ The program reads the private ledger. With `PYTHONPATH=src`, `python3 -m portfol
 - **Contribution**: money paid into the portfolio, i.e., the starting amount and each top-up, which is 5 per cent of the starting amount.
 - **Cycle day**: the day each month on which the rules are applied.
 - **Trading day**: a day on which Xetra, the Frankfurt exchange where both ETFs are listed in euro, is open.
-- **Ledger**: the private record of every contribution and every order.
+- **Ledger**: the private list of every contribution and every order.
 - **Record**: what the program computes from the ledger and the prices.
 - **Look-through**: the portfolio's exposure to the securities inside the two ETFs, each ETF's holdings weighted by its weight in the portfolio.
 - **Risk limit**: the worst fall the mandate aims to stay within, about one third, tested as 35 per cent.

@@ -277,7 +277,8 @@ def test_no_return_sits_in_the_key_figures_and_one_sentence_gives_it():
     assert "iShares MSCI ACWI UCITS ETF USD (Acc), target 70%" in page
     assert "Vanguard EUR Eurozone Government Bond UCITS ETF (EUR) Accumulating, target 30%" in page
     assert "a year at the sleeve weights, TER plus transaction costs (equity" in page
-    assert "Every figure of the record is computed from the ledger" in page and "with a target of 70 per cent" in page
+    assert "Every figure is computed from the ledger, the private list of every contribution and order" in page
+    assert "with a target of 70 per cent" in page
     footer = page.split("<footer>", 1)[1]
     assert "They are time-weighted, except the money-weighted return of the Overview and the monthly table." in footer
     assert "Past performance is no guide to future returns." in footer

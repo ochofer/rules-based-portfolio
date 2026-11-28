@@ -50,7 +50,7 @@ def test_the_values_in_the_text_are_computed_from_the_committed_files():
     assert ("the largest split within 35 per cent is 65/35, and the worst fall at 70/30 is 36.0 per cent, from August "
             "2000 to February 2003") in html  # fmt: skip
     assert "would be in An S&amp;P 500 fund, the S&amp;P 500 ETF" in html
-    assert "Added on 6 November 2026, after the first cycle day, in answer to the questions readers ask most." in html
+    assert "The section answers the questions readers ask most, and it changes no rule." in html and "Added on" not in html
     assert "Rule 1 sets the split on the global series alone, and the US series chooses nothing." in html
 
 

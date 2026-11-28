@@ -2,6 +2,7 @@
 
 The definition of every term the dashboard and the guide use in a sense of their own, from A to Z.
 
+- **70/30 fixed**: the comparator that holds the same two ETFs at target weights of 70 and 30 per cent under the same rules, from the first cycle day on which rule 11 changes the target weights.
 - **Active return**: the portfolio's return less the benchmark's.
 - **Active weight**: a component's weight in the portfolio less its weight in the benchmark.
 - **Allocation test**: the historical test in `mandate/allocation_check.py` that derived the split from the risk limit, on monthly euro returns from February 1999 to December 2025. From 5 January 2027 rule 11 reads it again at each month end.
@@ -36,7 +37,7 @@ The definition of every term the dashboard and the guide use in a sense of their
 - **Implementation cost**: reference portfolio A's value relative to the portfolio's, with contributions removed, in basis points, positive when the portfolio's value is below reference portfolio A's. It is negative when the portfolio's value is above.
 - **In-sample**: computed on the data on which a choice was made, here the returns from 1999 to 2025 on which the split is set.
 - **Index blend**: MSCI ACWI net total return and the Bloomberg Euro-Aggregate Treasury index, in euro, at the target weights, rebalanced at each month end to the target weights in force on that day, the portfolio's benchmark. The target weights are 70 and 30 per cent until rule 11 changes them, and a change enters the blend at the first month end after the cycle day it applies from.
-- **Ledger**: the private record of every contribution and every order. It is kept outside the repository.
+- **Ledger**: the private list of every contribution and every order. It is kept outside the repository.
 - **Loading**: the coefficient of the ETF's return minus the risk-free rate on a factor's return.
 - **Look-through**: the portfolio's exposure to the securities inside the two ETFs, each ETF's holdings weighted by its weight in the portfolio.
 - **Market effect**: a month's change in the portfolio's value that did not come from contributions, in per cent of the value at the start of the month.
@@ -47,6 +48,7 @@ The definition of every term the dashboard and the guide use in a sense of their
 - **Monthly note**: the note of 120 to 200 words, in `notes/YYYY-MM.md`, written by hand after each cycle day.
 - **Net asset value**: the value of one share of an ETF at the close of a day, as its issuer publishes it.
 - **Ongoing costs**: what an ETF takes from its assets each year, as its key information document states them, inside its net asset value. They are its TER plus its transaction costs.
+- **Outer bound**: the worst fall of 40 per cent beyond which a portfolio is outside the mandate.
 - **Portfolio**: the two ETFs held under these rules, plus any contribution not yet invested.
 - **Produced by the rules**: a column of `outputs/orders.csv`. It reads yes for an order the rules produce on its cycle day, no for an order they do not produce, and starting amount for the two first purchases, which invested the starting amount at the target weights on 8 October 2026, a day no rule names.
 - **Realised tracking error against the benchmark**: the standard deviation of the monthly active returns, times the square root of 12.
@@ -60,6 +62,17 @@ The definition of every term the dashboard and the guide use in a sense of their
 - **Risk limit**: the worst fall the mandate aims to stay within, about one third, tested as 35 per cent.
 - **Risk-free rate**: the one-month US Treasury bill return in French's files.
 - **Rolling correlation**: the correlation of two series of monthly returns over the 36 months to each month end.
+- **Rule 1**: the rule on the target weights: two sleeves, each in one ETF, at target weights of 70 and 30 per cent for equity and bonds, and no cash target.
+- **Rule 2**: the rule on contributions: a starting amount fixed before the first order, and a top-up of 5 per cent of it paid in by the 2nd of every month.
+- **Rule 3**: the rule on the cycle: it sets the cycle day, on which the weights are computed from the ledger and the orders the rules produce are placed.
+- **Rule 4**: the rule that top-ups rebalance first: the top-up, with any cash not yet invested, buys the sleeve furthest below its target weight, up to that weight, and any remainder buys the other sleeve up to its target weight.
+- **Rule 5**: the rule on the band: when the equity weight is outside the band after the top-up, the portfolio is brought back to its target weights the same day, and inside the band nothing is sold.
+- **Rule 6**: the rule on the allowance of orders: at most five orders a month.
+- **Rule 7**: the rule on execution: orders on a trading day between 15:45 and 17:00 Amsterdam time, each recorded in the ledger with its date, time, ISIN, side, units, price, fee, currency and the bid and ask quoted when it was placed.
+- **Rule 8**: the rule of no discretion: no order outside the rules, so news adds no purchase, a fall in prices does not pause the cycle, and no ETF is changed.
+- **Rule 9**: the rule on changing the rules: a dated amendment, which applies from the first cycle day at least 30 days after its commit is public.
+- **Rule 10**: the rule on sales: each sale is recorded on its day with the units sold, the proceeds, the cost basis and the realised gain or loss.
+- **Rule 11**: the rule that the target follows the allocation test: from the cycle day of 5 January 2027, two month ends in a row that give the same split, other than the target, move the target weights to that split, and the change itself places no order.
 - **S&P 500 alternative**: the same contributions on the same days into one S&P 500 ETF at its net asset value in euro, in fractional units and without costs, starting with the starting amount at the net asset value of the day of the first purchase, as reference portfolio A starts. It stands for the rule "hold the S&P 500 and nothing else" with no costs, so that it is compared with reference portfolio A like for like, two rule sets on the same money.
 - **Sharpe ratio**: the mean of a portfolio's return above the risk-free rate, divided by the standard deviation of that excess return, so the return earned per unit of volatility.
 - **Sleeve**: the part of the portfolio held in one ETF.
@@ -68,6 +81,7 @@ The definition of every term the dashboard and the guide use in a sense of their
 - **Starting amount**: the first contribution, fixed before the first order.
 - **Target weight**: the weight the rules aim for in a sleeve. Rule 1 sets 70 and 30 per cent for equity and bonds, rule 11 can change them, and the dashboard gives those in force.
 - **TER**: total expense ratio, the management and other operating costs an ETF takes from its assets each year, as a percentage of them.
+- **The same rules with the first-ranked funds**: the comparator that runs reference portfolio A's rules on the first fund of each sleeve in the rules' own ranking, whether or not the account offers it.
 - **Time-weighted return**: the return with contributions removed, chained from day to day. The timing and the size of the contributions therefore do not affect it.
 - **Top-up**: the fixed monthly contribution, 5 per cent of the starting amount.
 - **Tracking difference**: an ETF's return minus its index's return over a calendar year, in percentage points.
