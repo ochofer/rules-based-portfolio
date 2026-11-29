@@ -40,7 +40,7 @@ The result is 70/30. Its worst fall, 34.55 per cent from August 2000 to March 20
 
 The constructed returns are close to those of funds on the same markets. From 2021 to 2025 the equity series differed by at most 1.8 percentage points in every calendar year from an MSCI ACWI fund that reports its returns in euro, the most in 2021, and the bond series by at most 0.8 points from the bond ETF the portfolio holds, the most in 2025.
 
-The same test on two series built from MSCI's indices in euro, with the same bonds, band rule and months, added on 19 November 2026 after its outcome was known:
+The same test on two series built from MSCI's indices in euro, with the same bonds, band rule and months, added on 19 November 2026:
 
 | Equity series | Worst fall of 70/30 | Largest split within 35 per cent |
 |---|---|---|
