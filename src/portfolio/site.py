@@ -2593,8 +2593,8 @@ OTHER_PROJECTS = (
      "more than the optimised portfolios with the same tilt, each difference statistically significant at the "
      "5 per cent level after Holm's correction.",
      (("Page", "https://www.carlohofer.com/projects/optimal-vs-naive-diversification/"),
-      ("dashboard", "https://www.carlohofer.com/optimal-vs-naive-diversification/dashboard/B-P_dashboard.html"),
-      ("note", "https://www.carlohofer.com/optimal-vs-naive-diversification/note/B-P_note_2026-11.pdf"),
+      ("dashboard", "https://www.carlohofer.com/optimal-vs-naive-diversification/dashboard/"),
+      ("note", "https://www.carlohofer.com/optimal-vs-naive-diversification/note/optimal-vs-naive-diversification_note_2026-11.pdf"),
       ("code", "https://github.com/ochofer/optimal-vs-naive-diversification"))),
     ("Which risk model for an index mandate? Covariance estimators and tracking error on 49 US industries.",
      "Runs a long-only index-tracking mandate on Ken French's 49 US industries from 1979 to 2026 with six "
@@ -2626,8 +2626,8 @@ OTHER_PROJECTS = (
      "Muir's sample no factor's difference is statistically significant, and for the six volatility-managed "
      "factors the confidence intervals are too wide to rule out the differences found on their sample.",
      (("Page", "https://www.carlohofer.com/projects/volatility-managed-portfolios/"),
-      ("dashboard", "https://www.carlohofer.com/volatility-managed-portfolios/dashboard/B-Q_dashboard.html"),
-      ("note", "https://www.carlohofer.com/volatility-managed-portfolios/note/B-Q_note_2026-11.pdf"),
+      ("dashboard", "https://www.carlohofer.com/volatility-managed-portfolios/dashboard/"),
+      ("note", "https://www.carlohofer.com/volatility-managed-portfolios/note/volatility-managed-portfolios_note_2026-11.pdf"),
       ("code", "https://github.com/ochofer/volatility-managed-portfolios"))),
     ("Stock-level index tracking: a point-in-time benchmark, a long-only mandate, and its performance "
      "attribution by sector.",
