@@ -1759,6 +1759,8 @@ SHORT_COMPONENT = {"North America": "N. America", "Europe and Middle East": "Eur
                    "Bonds, long": "Long", "Cash": "Cash"}  # fmt: skip
 STUDY_URL = SITE_URL + "projects/optimal-vs-naive-diversification/"
 STUDY_NAME = "Optimal versus naive diversification"
+RISK_STUDY_URL = PROJECTS_URL + "risk-models-for-index-tracking/"
+RISK_STUDY_NAME = "Which risk model for an index mandate?"
 
 
 def _window_text(summary) -> str:
@@ -1777,9 +1779,10 @@ TRACKING_NOTE = (
     "reason for an order.")
 TRACKING_STUDY = (
     "{study} has the same measure as its objective: a constrained optimiser keeps a portfolio of French's 49 industries "
-    "close to its benchmark, and each of five covariance estimators forecasts less tracking error than its portfolio "
-    "realises, the realised active return being 22 to 61 per cent more volatile than forecast. "
-    "Here the rules set the weights, so nothing has searched for the weights that make the estimate small. The realised "
+    "close to its benchmark, and each of six covariance estimators forecasts less tracking error than its portfolio "
+    "realises, the realised active return being 22 to 39 per cent more volatile than forecast for the five estimators "
+    "built from daily returns and 61 per cent for the sample covariance of 120 monthly returns.\u2e28note:"
+    "risk_models_study\u2e29 Here the rules set the weights, so nothing has searched for the weights that make the estimate small. The realised "
     "tracking error against the benchmark appears from the sixth month end, with the number of monthly differences it "
     "rests on. It also holds the two funds' tracking of their indices and their costs, which the estimate leaves out, so "
     "the two figures stand side by side and neither tests the other.")
@@ -1833,7 +1836,7 @@ def _tracking_notes(summary) -> str:
     parts.append("The value at risk of the active return is the loss against the benchmark over one month at 95 per "
                  "cent: 1.645 times the monthly figure, and the sixth worst of the 120 months at today's active weights.")
     study = TRACKING_STUDY.split("{study}")
-    linked = (f'{_esc(study[0])}<a href="{_esc(STUDY_URL)}">{_esc(STUDY_NAME)}</a>{_esc(study[1])}')
+    linked = (f'{_esc(study[0])}<a href="{_esc(RISK_STUDY_URL)}">{_esc(RISK_STUDY_NAME)}</a>{_esc(study[1])}')
     return f'<p class="tilenote">{_esc(" ".join(parts))}</p><p class="tilenote">{linked}</p>'
 
 
@@ -2559,8 +2562,9 @@ CITATIONS = {
 NOTES = (
     ("DeMiguel, V., Garlappi, L. and Uppal, R. (2009). Optimal versus naive diversification: how inefficient is the "
      "1/N portfolio strategy? Review of Financial Studies 22(5), 1915 to 1953.", "https://doi.org/10.1093/rfs/hhm075"),
-    ("Optimal versus naive diversification, the replication and the index-tracking study, with its dashboard, note "
-     "and code.", STUDY_URL, "Optimal versus naive diversification"),
+    ("Optimal versus naive diversification: a replication, and the same question under an index mandate, with its "
+     "dashboard, note and code.", STUDY_URL,
+     "Optimal versus naive diversification: a replication, and the same question under an index mandate"),
     ("Kenneth French's data library, the US market return and the developed markets outside the United States.",
      "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html", "Kenneth French's data library"),
     ("Black, F. and Litterman, R. (1992). Global portfolio optimization. Financial Analysts Journal 48(5), 28 to 43.",
@@ -2574,6 +2578,11 @@ NOTES = (
 ESSAY_NOTES = ("demiguel_2009", "naive_diversification_study", "french_library", "black_litterman_1992",
                "grinold_1989", "review_2027")
 CITATIONS.update(zip(ESSAY_NOTES, NOTES))
+# The Risk view's note on the estimated tracking error cites the risk-model study.
+CITATIONS["risk_models_study"] = (
+    "Which risk model for an index mandate? Covariance estimators and tracking error on 49 US industries, with its "
+    "dashboard, note and code.", RISK_STUDY_URL,
+    "Which risk model for an index mandate? Covariance estimators and tracking error on 49 US industries")
 # The wording of the cards on the site's projects page. The README's section Other projects carries the same.
 OTHER_PROJECTS = (
     ("Optimal versus naive diversification: a replication, and the same question under an index mandate.",
