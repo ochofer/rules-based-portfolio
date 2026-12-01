@@ -276,7 +276,7 @@ def cmd_note(args) -> int:
                f"Equity weight {fmt.pct(values[config.EQUITY] / total)} before the cycle day and {fmt.pct(after / total)} "
                f"after it, against a target weight (the weight the rules aim for) of {target}%",
                f"Band ({low} to {high} per cent) {'triggered' if plan.band_triggered else 'not triggered'}",
-               f"{len(placed)} order{'' if len(placed) == 1 else 's'} placed against {len(plan.orders)} proposed"]  # fmt: skip
+               f"{len(placed)} trade{'' if len(placed) == 1 else 's'} placed against {len(plan.orders)} proposed"]  # fmt: skip
     monthly_path = config.OUTPUTS_DIR / "metrics_monthly.csv"
     monthly = pd.read_csv(monthly_path) if monthly_path.exists() else pd.DataFrame()
     previous = str(month - 1)

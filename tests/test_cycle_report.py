@@ -132,10 +132,10 @@ def test_the_line_after_the_orders(records):
     ]
     line = cr.after_orders(records(placed), DAY, VALUES, plan().orders, AT)
     assert line.startswith(
-        "After the orders: 2 placed against 2 proposed, the same sleeves and sides, at 100.0% and 100.0%"
+        "After the trades: 2 placed against 2 proposed, the same sleeves and sides, at 100.0% and 100.0%"
     )
     assert "Inside 15:45 to 17:00: 2 of 2. Bid and ask recorded: 1 of 2. Half-spread 10 bp." in line
-    assert line.endswith("The report was written before the first order: yes.")
+    assert line.endswith("The report was written before the first trade: yes.")
     text = cr.add_after(cr.write_before(records(), DAY, AT, VALUES, plan().orders, "2026-11-04"), line)
     assert cr.PENDING not in text and line in text
 
@@ -195,8 +195,16 @@ def test_on_the_day_a_change_applies_the_line_measures_against_the_target_its_wo
                            for c in risk.COMPONENTS])  # fmt: skip
         return round(float(np.sqrt(active @ cov.loc[list(risk.COMPONENTS), list(risk.COMPONENTS)].to_numpy() @ active)) * 1e4)
 
-    figures = (f"The estimated tracking error is {bp(VALUES, new)} basis points at the weights before the orders and "
-               f"{bp(after, new)} at the weights the proposed orders give.")
+    figures = (f"The estimated tracking error is {bp(VALUES, new)} basis points at the weights before the trades and "
+               f"{bp(after, new)} at the weights the proposed trades give.")
     assert line.startswith("Information, no check. The benchmark is the index blend: 60 per cent") and figures in line
     # Against the targets table's 70/30 the figures would differ, so the test tells the two apart.
     assert (bp(VALUES, new), bp(after, new)) != (bp(VALUES, {E: 0.70, B: 0.30}), bp(after, {E: 0.70, B: 0.30}))
+
+
+def test_a_report_issued_before_7_december_2026_keeps_its_heading_when_its_line_is_written_again():
+    issued = "# Cycle report\n\n## Before the orders\n\nChecks.\n\n## After the orders\n\nAfter the orders: an earlier line.\n"
+    text = cr.add_after(issued, "After the orders: 1 placed against 1 proposed.")
+    assert text.endswith("## After the orders\n\nAfter the orders: 1 placed against 1 proposed.\n")
+    assert "## After the trades" not in text and "an earlier line" not in text
+

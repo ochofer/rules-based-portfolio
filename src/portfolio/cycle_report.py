@@ -25,7 +25,7 @@ E, B = config.EQUITY, config.BONDS
 CENT = 0.005
 NAME = {E: "equity", B: "bonds"}
 ETF = {E: "the equity ETF", B: "the bond ETF"}
-PENDING = "This line is added once the orders of the day are in the ledger."
+PENDING = "This line is added once the trades of the day are in the ledger."
 # The listed terms are defined where a file first uses them, so that each report reads on its own.
 CYCLE_DAY = "Cycle day (the day each month on which the rules are applied)"
 WRITTEN = re.compile(r"\bWritten (\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}) Amsterdam time")
@@ -139,7 +139,7 @@ def check_minimum(proposed: list, reference) -> Check:
     if reference.below_minimum:
         n = len(reference.below_minimum)
         figure += f". The rules give {n} below one euro, left out, and the cash waits for the next cycle day"
-    return Check("4, reading", "No order below one euro", figure, not small)
+    return Check("4, reading", "No trade below one euro", figure, not small)
 
 
 def check_rule_5(values: dict, proposed: list, reference, waits: bool, target: dict = None, band: tuple = None) -> Check:
@@ -147,7 +147,7 @@ def check_rule_5(values: dict, proposed: list, reference, waits: bool, target: d
     low, high = (round(x * 100) for x in band)
     total = values[E] + values[B] + values["cash"]
     subject = (
-        f"The equity weight against the band, the interval from {low} to {high} per cent, before and after the orders"
+        f"The equity weight against the band, the interval from {low} to {high} per cent, before and after the trades"
     )
     p5 = _parts(proposed, "5")
     left_out = {o.sleeve for o in reference.below_minimum}
@@ -170,7 +170,7 @@ def check_rule_5(values: dict, proposed: list, reference, waits: bool, target: d
         else "Band not triggered"
     )
     if not passed:
-        figure += ". The proposed band orders differ from the rule's"
+        figure += ". The proposed band trades differ from the rule's"
     return Check("5", subject, figure, passed)
 
 
@@ -184,13 +184,13 @@ def check_rule_6(used: int, proposed: list) -> Check:
     n = len(proposed)
     figure = f"{used} placed earlier this month and {n} proposed: {used + n} of {config.ORDERS_PER_MONTH}"
     return Check(
-        "6", "Orders this month against the allowance of five", figure, used + n <= config.ORDERS_PER_MONTH
+        "6", "Trades this month against the allowance of five", figure, used + n <= config.ORDERS_PER_MONTH
     )
 
 
 def check_rule_7(day: date, at: datetime) -> Check:
     start, end = config.ORDER_WINDOW
-    subject = "Orders placed between 15:45 and 17:00 Amsterdam time, with the bid and ask saved first"
+    subject = "Trades placed between 15:45 and 17:00 Amsterdam time, with the bid and ask saved first"
     trading = trading_days.is_trading_day(day)
     figure = f"Written {at:%H:%M}, window {start:%H:%M} to {end:%H:%M}"
     if at.date() != day:
@@ -200,8 +200,8 @@ def check_rule_7(day: date, at: datetime) -> Check:
     elif at.time() > end:
         figure += ", after the window closed"
     elif not trading_days.us_market_open(day):
-        figure += ". The US equity market is closed today, and the orders are still placed in the window (reading of 8 October)"
-    figure += ". Bid and ask from Tradegate before each order"
+        figure += ". The US equity market is closed today, and the trades are still placed in the window (reading of 8 October)"
+    figure += ". Bid and ask from Tradegate before each trade"
     return Check("7", subject, figure, trading and at.date() == day and at.time() <= end)
 
 
@@ -283,9 +283,9 @@ def write_before(records, day: date, at: datetime, values: dict, proposed: list,
         f"# Cycle report, {day:%B %Y}",
         "",
         f"{CYCLE_DAY}: {day}. Written {at:%Y-%m-%d %H:%M} Amsterdam time by the program, before any "
-        f"order of the day, at the net asset values of {pd.Timestamp(nav_day):%Y-%m-%d}.",
+        f"trade of the day, at the net asset values of {pd.Timestamp(nav_day):%Y-%m-%d}.",
         "",
-        "## Before the orders",
+        "## Before the trades",
         "",
         _table(["Rule", "Check", "Figure", "Result"], [[c.rule, c.subject, c.figure, "pass" if c.passed else "fail"]
                                                        for c in checks]),  # fmt: skip
@@ -295,14 +295,14 @@ def write_before(records, day: date, at: datetime, values: dict, proposed: list,
         "",
     ]
     if proposed:
-        lines += ["Proposed orders, in shares of the portfolio's value:", "",
-                  _table(["Order", "Sleeve", "Side", "Share of the portfolio", "Rule"], proposal_rows(values, proposed)), ""]  # fmt: skip
+        lines += ["Proposed trades, in shares of the portfolio's value:", "",
+                  _table(["Trade", "Sleeve", "Side", "Share of the portfolio", "Rule"], proposal_rows(values, proposed)), ""]  # fmt: skip
     else:
-        lines += ["No order is proposed.", ""]
+        lines += ["No trade is proposed.", ""]
     tracking = tracking_line(values, proposed, target=target)
     if tracking:
         lines += [tracking, ""]
-    lines += ["## After the orders", "", PENDING, ""]
+    lines += ["## After the trades", "", PENDING, ""]
     return "\n".join(lines)
 
 
@@ -335,8 +335,8 @@ def tracking_line(values: dict, proposed: list, out_dir=None, target: dict = Non
             f"benchmark's, computed from the covariance of index returns over the {months} months from {start} to {end} "
             f"and the look-through (the portfolio's exposure to the securities inside the two ETFs) of {as_of}. A basis "
             f"point is one hundredth of a percentage point. The estimated tracking error is {round(before_te * 1e4)} "
-            f"basis points at the weights before the orders and {round(after_te * 1e4)} at the weights the proposed "
-            f"orders give. It triggers nothing.")  # fmt: skip
+            f"basis points at the weights before the trades and {round(after_te * 1e4)} at the weights the proposed "
+            f"trades give. It triggers nothing.")  # fmt: skip
 
 
 def state_before(records, day: date) -> dict:
@@ -369,11 +369,11 @@ def after_orders(records, day: date, values: dict, proposed: list, written: date
     placed = records.orders[records.orders["moment"].dt.date == day]
     placed = placed[placed["rule"].isin(["4", "5", "4+5"])]
     if not len(proposed) and not len(placed):
-        return "After the orders: none was proposed and none was placed."
+        return "After the trades: none was proposed and none was placed."
     start, end = config.ORDER_WINDOW
     wanted = sorted((o.sleeve, o.side) for o in proposed)
     done = sorted((o.sleeve, o.side) for o in placed.itertuples())
-    parts = [f"After the orders: {len(placed)} placed against {len(proposed)} proposed"]
+    parts = [f"After the trades: {len(placed)} placed against {len(proposed)} proposed"]
     parts.append("the same sleeves and sides" if wanted == done else "different sleeves or sides")
     if wanted == done and len(placed):
         amount = {(o.sleeve, o.side): o.amount_eur for o in proposed}
@@ -390,7 +390,7 @@ def after_orders(records, day: date, values: dict, proposed: list, written: date
             spreads = [(o.ask - o.bid) / (o.ask + o.bid) * 1e4 for o in quoted]
             line += " Half-spread " + " and ".join(fmt.bps(x, signed=False) for x in spreads) + "."
         first = placed["moment"].min()
-        line += " The report was written before the first order: " + ("yes." if written < first else "no.")
+        line += " The report was written before the first trade: " + ("yes." if written < first else "no.")
     return line.strip()
 
 
@@ -401,8 +401,13 @@ def written_at(text: str) -> datetime:
     return datetime.strptime(f"{m.group(1)} {m.group(2)}", "%Y-%m-%d %H:%M")
 
 
+# The heading of the part after the trades. Reports issued before 7 December 2026 say orders, and keep it.
+AFTER_HEADINGS = ("## After the trades", "## After the orders")
+
+
 def add_after(text: str, line: str) -> str:
     if PENDING in text:
         return text.replace(PENDING, line)
-    head, _, _ = text.partition("## After the orders")
-    return head + "## After the orders\n\n" + line + "\n"
+    heading = next((h for h in AFTER_HEADINGS if h in text), AFTER_HEADINGS[0])
+    head, _, _ = text.partition(heading)
+    return head + heading + "\n\n" + line + "\n"

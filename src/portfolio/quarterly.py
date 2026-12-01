@@ -146,7 +146,7 @@ def parse_commentary(path: Path, quarter: pd.Period) -> Commentary:
         raise ReportError(f"{name}: '{forward.group(0)}' looks forward, and the commentary looks back")
     claim = COMPLIANCE.search(body)
     if claim:
-        raise ReportError(f"{name}: '{claim.group(0)}' claims more than the record shows, which is each order and the "
+        raise ReportError(f"{name}: '{claim.group(0)}' claims more than the record shows, which is each trade and the "
                           "departures register. Write what the register holds")  # fmt: skip
     if notes_module.DRAFT_MARK in body:
         raise ReportError(f"{name}: the draft's placeholder is still in the commentary")
@@ -408,7 +408,7 @@ class Issue:
                 [f"Index blend{blend_from}", fmt.pct(r["return_index_blend"], True), fmt.pct(r["return_index_blend_since_start"], True)],
                 ["Worst fall", fmt.pct(r["worst_fall"]), fmt.pct(r["worst_fall_to_date"])],
                 ["Implementation cost", fmt.bps(r["implementation_cost_bps"]), fmt.bps(r["implementation_cost_since_start_bps"])],
-                ["Orders against the allowance", f"{int(r['orders'])} of {int(r['allowance'])}",
+                ["Trades against the allowance", f"{int(r['orders'])} of {int(r['allowance'])}",
                  f"{int(r['orders_since_start'])} of {int(r['allowance_since_start'])}"]]  # fmt: skip
         caption = ("The quarter and the record since the first purchase, to the last valuation day of the quarter, in per "
                    "cent unless stated. The worst fall is in per cent below the previous peak, and the implementation cost "
@@ -504,11 +504,11 @@ class Issue:
             gone = "The departures register's entries for the quarter are in the table after this one."
         else:
             gone = "The departures register has no entry for the quarter."
-        caption = (f"Every order of the quarter, {len(rows)} against the allowance of {int(self.row['allowance'])}, "
+        caption = (f"Every trade of the quarter, {len(rows)} against the allowance of {int(self.row['allowance'])}, "
                    f"with the rule that produced it and the checks of rule 7. {gone}")  # fmt: skip
         body = _table(["Date", "Sleeve", "Side", "Rule", "Inside 15:45 to 17:00", "Bid and ask recorded"], rows, numeric_from=9)
-        return Exhibit("table", "The quarter's orders against the rules", caption, body, ("outputs/orders.csv",),
-                       source_text="the ledger, from the broker's confirmations", frequency="Each order")
+        return Exhibit("table", "The quarter's trades against the rules", caption, body, ("outputs/orders.csv",),
+                       source_text="the ledger, from the broker's confirmations", frequency="Each trade")
 
     def departures_table(self):
         departures = self.departures.copy()
@@ -521,7 +521,7 @@ class Issue:
         rows = [[d.strftime("%Y-%m-%d"), r, w, c] for d, r, w, c in
                 zip(departures["date"], departures["rule"], departures["what_happened"], departures["consequence"])]  # fmt: skip
         return Exhibit("table", "Departures from the rules in the quarter", "Each departure with its rule and its consequence. "
-                       "The record keeps every order as it was placed.", _table(["Date", "Rule", "What happened", "Consequence"],
+                       "The record keeps every trade as it was placed.", _table(["Date", "Rule", "What happened", "Consequence"],
                        rows, numeric_from=9), ("outputs/departures.csv",), source_text="the ledger", frequency="Each departure")  # fmt: skip
 
     def costs_table(self) -> Exhibit:
@@ -536,7 +536,7 @@ class Issue:
         ongoing = (f" The two ETFs' ongoing costs, their TER plus their transaction costs, come to "
                    f"{fmt.bps(weighted.iloc[0]['ongoing_costs'] * 1e4, False)} a year at the portfolio's weights, inside "
                    "their net asset values, so the table does not hold them.") if len(weighted) else ""  # fmt: skip
-        caption = ("Basis points of the portfolio's value on the day of each order. The price paid against net asset value "
+        caption = ("Basis points of the portfolio's value on the day of each trade. The price paid against net asset value "
                    "is what the month's implementation cost leaves after the other three, so the four add up to it." + ongoing)  # fmt: skip
         body = _table(["Month", "Commissions", "Half-spread", "Conversion", "Price against net asset value",
                        "Implementation cost"], rows)  # fmt: skip
@@ -626,7 +626,7 @@ class Issue:
                    + ("The realised tracking error against the benchmark is the standard deviation of the monthly active "
                       "returns, times the "
                       "square root of 12, and holds what the estimate leaves out. " if realised else "")
-                   + "None is a limit, and none is a reason for an order, under rule 8."
+                   + "None is a limit, and none is a reason for a trade, under rule 8."
                    + ("" if months >= 12 else " The forecast's calibration is given from the October 2027 month end."))  # fmt: skip
         return Exhibit("table", "Estimated risk at the quarter end", caption, _table(["Estimate", "Value"], rows),
                        ("outputs/risk_summary.csv", "mandate/simulation_bootstrap.csv"),
@@ -691,7 +691,7 @@ def _preview(root: Path, quarter: pd.Period, period: str) -> str:
         raise ReportError(f"{label(quarter)}: the preview picture {config.PREVIEW_IMAGE} is not in the tree")
     width, height = image_size(picture)
     description = (f"Quarterly report of a personal portfolio run under written rules, {period}: returns, allocation, "
-                   "orders, costs, look-through and risk.")  # fmt: skip
+                   "trades, costs, look-through and risk.")  # fmt: skip
     tags = [("name", "description", description), ("property", "og:type", "website"),
             ("property", "og:title", f"Quarterly report, {quarter_name(quarter)} \u00b7 Rules-based portfolio"),
             ("property", "og:description", description),

@@ -34,7 +34,7 @@ FORWARD = re.compile(r"\b(will|shall|expects?|expected|expecting|forecasts?|goin
 COMPLIANCE = re.compile(r"\bas the rules (?:are written|require|say)\b"
                         r"|\b(?:followed|obeyed|kept to|complied with|respected) (?:the|its|all the|all) rules\b"
                         r"|\b(?:every|each|all)\b[^.]{0,40}?\borders?(?:\s+[\w'’]+){0,3}?\s+(?:was|were) placed (?:as|inside|within|under|in line with|according to)\b"
-                        r"|\bno (?:order )?depart(?:ed|ures?) from (?:the )?rules?\b|\bwithout (?:a |any )?(?:departure|breach)\b|\bno breach(?:es)?\b",
+                        r"|\bno (?:(?:order|trade) )?depart(?:ed|ures?) from (?:the )?rules?\b|\bwithout (?:a |any )?(?:departure|breach)\b|\bno breach(?:es)?\b",
                         re.I)  # fmt: skip
 
 
@@ -94,7 +94,7 @@ def parse(path: Path) -> Note:
         raise NoteError(f"notes/{name}: '{forward.group(0)}' looks forward, and a note looks back")
     claim = COMPLIANCE.search(body)
     if claim:
-        raise NoteError(f"notes/{name}: '{claim.group(0)}' claims more than the record shows, which is each order and the "
+        raise NoteError(f"notes/{name}: '{claim.group(0)}' claims more than the record shows, which is each trade and the "
                         "departures register. Write what the register holds")  # fmt: skip
     return Note(str(month), day, blocks[1][len(FIGURES) :], body, Path(path))
 
@@ -110,6 +110,6 @@ def read(folder: Path = None) -> list:
 
 def draft(month: pd.Period, cycle_day: date, figures: str) -> str:
     return (f"# {month.strftime('%B %Y')}\n\n{CYCLE_DAY}: {cycle_day}.\n\n{FIGURES}{figures}\n\n"
-            f"{DRAFT_MARK}, {WORDS[0]} to {WORDS[1]} words: what the weights did, the orders placed and what they "
+            f"{DRAFT_MARK}, {WORDS[0]} to {WORDS[1]} words: what the weights did, the trades placed and what they "
             "cost, the drift and the band, any departure, and anything the review of the rules in October 2027 "
             "should know. No sentence about what comes next, and no figure the page does not show.\n")  # fmt: skip
