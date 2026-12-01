@@ -1,9 +1,9 @@
 as_of,component,sleeve,weight,risk_contribution,estimated_volatility,estimated_return,series,window_start,window_end
-2026-11-19,North America,equity,0.4644514096,0.6595391671,0.1470416745,0.1465895375,"MSCI North America, net total return in euro",2016-11,2026-10
-2026-11-19,Europe and Middle East,equity,0.0989849272,0.1096190842,0.132469683,0.0986315842,"MSCI Europe, net total return in euro",2016-11,2026-10
-2026-11-19,Pacific,equity,0.0500623594,0.0511698674,0.1209804044,0.0881029797,"MSCI Pacific, net total return in euro",2016-11,2026-10
-2026-11-19,Emerging markets,equity,0.0760144901,0.0795364625,0.1484426917,0.0877610161,"MSCI Emerging Markets, net total return in euro",2016-11,2026-10
-2026-11-19,"Bonds, short",bonds,0.1298051915,0.0122786462,0.0218187472,-0.0005496819,"ECB curve, 3-year zero-coupon bond",2016-11,2026-10
-2026-11-19,"Bonds, medium",bonds,0.0979336974,0.0289196084,0.0555514463,-0.009080757,"ECB curve, 7.5-year zero-coupon bond",2016-11,2026-10
-2026-11-19,"Bonds, long",bonds,0.0784008421,0.0589371643,0.1413625446,-0.0267576343,"ECB curve, 20-year zero-coupon bond",2016-11,2026-10
-2026-11-19,Cash,cash,0.0043469293,0,0,0,no return,2016-11,2026-10
+2026-11-30,North America,equity,0.4705369479,0.6634614369,0.1460186373,0.1391188208,"MSCI North America, net total return in euro",2016-12,2026-11
+2026-11-30,Europe and Middle East,equity,0.0974103551,0.1076779417,0.1325091032,0.0973047985,"MSCI Europe, net total return in euro",2016-12,2026-11
+2026-11-30,Pacific,equity,0.0494243185,0.0504245603,0.1211752082,0.0848252937,"MSCI Pacific, net total return in euro",2016-12,2026-11
+2026-11-30,Emerging markets,equity,0.0756472438,0.0793483928,0.1483047064,0.0891490328,"MSCI Emerging Markets, net total return in euro",2016-12,2026-11
+2026-11-30,"Bonds, short",bonds,0.1281066514,0.0120163141,0.0218941541,0.0002162547,"ECB curve, 3-year zero-coupon bond",2016-12,2026-11
+2026-11-30,"Bonds, medium",bonds,0.0966522054,0.028558351,0.0555192198,-0.0062769197,"ECB curve, 7.5-year zero-coupon bond",2016-12,2026-11
+2026-11-30,"Bonds, long",bonds,0.0773749434,0.0585130031,0.1406091236,-0.0194466898,"ECB curve, 20-year zero-coupon bond",2016-12,2026-11
+2026-11-30,Cash,cash,0.004847183,0,0,0,no return,2016-12,2026-11
