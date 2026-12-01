@@ -394,8 +394,8 @@ def _after_record(orders, now_row, counted=False) -> str:
     later = _later_orders(orders, now_row)
     sizes = later.groupby("date").size() if len(later) else pd.Series(dtype=int)
     for d, n in sizes.items():
-        parts.append(f"the order of {fmt.day_words(d)}" if n == 1
-                     else f"the {NUMBER_WORD.get(n, str(n)).lower()} orders of {fmt.day_words(d)}")  # fmt: skip
+        parts.append(f"the trade of {fmt.day_words(d)}" if n == 1
+                     else f"the {NUMBER_WORD.get(n, str(n)).lower()} trades of {fmt.day_words(d)}")  # fmt: skip
     if not parts:
         return ""
     what = parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]
@@ -438,7 +438,7 @@ def _key_figures(w_now, last, month_orders: int) -> str:
          f"Equity weight minus {_whole(target)}%"),
         ("Drawdown now", fmt.pct(-last["drawdown_portfolio"]) if last is not None else "n/a",
          "Below the previous peak" if last is not None else "From the first valuation day"),
-        ("Orders this month", f"{month_orders} of {config.ORDERS_PER_MONTH}", "Allowance of rule 6"),
+        ("Trades this month", f"{month_orders} of {config.ORDERS_PER_MONTH}", "Allowance of rule 6"),
     ]  # fmt: skip
     def value(text: str) -> str:
         # A unit in words, such as points, is set smaller beside its number, so the figure keeps to one line.
@@ -646,7 +646,7 @@ def overview(page: Page, daily: pd.DataFrame, monthly: pd.DataFrame, now: pd.Dat
                   "The index blend starts at the portfolio's level on the first month end, "
                   f"{fmt.day_words(blend_points['date'].iloc[0])}, and is drawn once a second month's returns are published")
     asof3 = _asof(daily["date"].iloc[-1] if len(daily) else w_now["weights_as_of"],
-                  f"100 is the starting amount before the first order. {blend_text}")  # fmt: skip
+                  f"100 is the starting amount before the first trade. {blend_text}")  # fmt: skip
     same = (len(daily) > 1 and {"growth_reference_a", "growth_reference_b"} <= set(daily.columns)
             and float((daily["growth_reference_a"] - daily["growth_reference_b"]).abs().max()) < 1e-4)  # fmt: skip
     overlap = ("<p class=\"note\">Reference B&#x27;s dotted line lies on reference A&#x27;s so far: on each cycle day "
@@ -690,19 +690,19 @@ def rebalancing(page, daily, orders, band, compliance, monthly, now=None):
         annotations = []
         if len(band):
             pts = [(d, weight_on.get(d)) for d in band["date"] if d in weight_on]
-            traces.append({"type": "scatter", "mode": "markers", "name": "Band order",
+            traces.append({"type": "scatter", "mode": "markers", "name": "Band trade",
                            "x": [p[0] for p in pts], "y": [fmt.rounded(p[1] * 100, 1) for p in pts],
                            "marker": {"size": 11, "symbol": "diamond", "color": "@status_breach"},
-                           **_hover([f"{fmt.day_words(d)}<br>Band order, rule 5" for d, _ in pts])})  # fmt: skip
-            annotations += [_label(p[0], fmt.rounded(p[1] * 100, 1), "◆ Band order") for p in pts]
+                           **_hover([f"{fmt.day_words(d)}<br>Band trade, rule 5" for d, _ in pts])})  # fmt: skip
+            annotations += [_label(p[0], fmt.rounded(p[1] * 100, 1), "◆ Band trade") for p in pts]
         missed = compliance[compliance["issue"] == "called for by the rules and not placed"] if len(compliance) else compliance
         if len(missed):
             pts = [(d, weight_on.get(d)) for d in missed["date"] if d in weight_on]
-            traces.append({"type": "scatter", "mode": "markers", "name": "Order not placed",
+            traces.append({"type": "scatter", "mode": "markers", "name": "Trade not placed",
                            "x": [p[0] for p in pts], "y": [fmt.rounded(p[1] * 100, 1) for p in pts],
                            "marker": {"size": 11, "symbol": "circle-open", "color": "@status_missed",
                                       "line": {"width": 2}},
-                           **_hover([f"{fmt.day_words(d)}<br>Order called for by the rules and not placed" for d, _ in pts])})  # fmt: skip
+                           **_hover([f"{fmt.day_words(d)}<br>Trade called for by the rules and not placed" for d, _ in pts])})  # fmt: skip
             annotations += [_label(p[0], fmt.rounded(p[1] * 100, 1), "○ Not placed") for p in pts]
     wide, narrow = _date_axes(history["date"])
     layout = {"showlegend": True, "yaxis": {"title": {"text": "Equity weight, per cent"}, "range": [60, 80], "dtick": 5},
@@ -717,7 +717,7 @@ def rebalancing(page, daily, orders, band, compliance, monthly, now=None):
     table = _table(["Date", "Equity", "Bonds", "Cash"], rows, numeric=("Equity", "Bonds", "Cash"), rounding=True)
     first_cycle = "No cycle day yet: the line covers the days since the first purchase" if not len(band) and (
         not len(orders) or (orders["rule"].isin(["4", "5", "4+5"])).sum() == 0) else ""  # fmt: skip
-    page.add("rebalancing", _card("c5", "Equity weight in its band, with every order",
+    page.add("rebalancing", _card("c5", "Equity weight in its band, with every trade",
              _asof(daily["date"].iloc[-1], first_cycle), ["outputs/portfolio_daily.csv", "outputs/orders.csv",
              "outputs/band_events.csv", "outputs/compliance.csv"], table=table, note=_after_record(orders, now) or None,
              height=320, wide=True, empty=empty),
@@ -730,11 +730,11 @@ def rebalancing(page, daily, orders, band, compliance, monthly, now=None):
         counts.index = [_month_tick(m) for m in counts.index]
     else:
         counts = pd.Series(dtype=int)
-    traces = [{"type": "bar", "x": list(counts.index), "y": [int(v) for v in counts.values], "name": "Orders",
+    traces = [{"type": "bar", "x": list(counts.index), "y": [int(v) for v in counts.values], "name": "Trades",
                "width": 0.45, "marker": {"color": "@accent"},
                **_hover([f"{fmt.month_words(m.replace('<br>', ' '))}: {v} of {config.ORDERS_PER_MONTH}" for m, v in counts.items()])}]
     shown = max(len(counts), 6)
-    layout = {"yaxis": {"title": {"text": "Orders in the month"}, "range": [0, 6], "dtick": 1},
+    layout = {"yaxis": {"title": {"text": "Trades in the month"}, "range": [0, 6], "dtick": 1},
               "xaxis": {"type": "category", "title": {"text": "Month"}, "range": [-0.5, shown - 0.5]},
               "shapes": [_hline(config.ORDERS_PER_MONTH, "@ink")],
               "annotations": [_label(1, config.ORDERS_PER_MONTH, "Allowance, 5", xref="paper", anchor="right",
@@ -743,7 +743,7 @@ def rebalancing(page, daily, orders, band, compliance, monthly, now=None):
             for _, r in orders.iterrows()] if len(orders) else []  # fmt: skip
     table = _table(["Date", "Sleeve", "Side", "Rule", "Inside 15:45 to 17:00", "Bid and ask recorded"], rows)
     note = _departures(compliance, orders)
-    page.add("rebalancing", _card("c6", "Orders per month against the allowance of five",
+    page.add("rebalancing", _card("c6", "Trades per month against the allowance of five",
              _asof(daily["date"].iloc[-1], _after_record(orders, now, counted=True).rstrip(".")), "outputs/orders.csv",
              table=table, note=note, height=260),
              {"id": "c6", "traces": traces, "layout": layout})  # fmt: skip
@@ -754,7 +754,7 @@ def _orders_named(group: pd.DataFrame, orders: pd.DataFrame) -> str:
     day = group["date"].iloc[0]
     sleeves = sorted(set(group["sleeve"]), key=lambda x: config.SLEEVES.index(x))
     words = {"equity": "equity", "bonds": "bond"}
-    what = " and ".join(words[x] for x in sleeves) + (" orders" if len(sleeves) > 1 else " order")
+    what = " and ".join(words[x] for x in sleeves) + (" trades" if len(sleeves) > 1 else " trade")
     first = len(orders) and (orders[orders["date"] == day]["rule"] == "start").all()
     return f"The {what} of {fmt.day_words(day)}" + (", the first purchases," if first else "")
 
@@ -764,9 +764,9 @@ def _departures(compliance: pd.DataFrame, orders: pd.DataFrame) -> str:
     if not len(compliance):
         return "The departures register has no entry so far."
     start, end = (t.strftime("%H:%M") for t in config.ORDER_WINDOW)
-    rule = {"outside the rule 7 window": (f"Rule 7 allows orders between {start} and {end} Amsterdam time.",
+    rule = {"outside the rule 7 window": (f"Rule 7 allows trades between {start} and {end} Amsterdam time.",
                                           "{} placed outside that window."),
-            "on a day Xetra is closed": ("Rule 7 allows orders only on trading days.", "{} placed on a day Xetra was closed."),
+            "on a day Xetra is closed": ("Rule 7 allows trades only on trading days.", "{} placed on a day Xetra was closed."),
             "called for by the rules and not placed": ("", "{} called for by the rules and not placed.")}  # fmt: skip
     sentences = []
     for issue, group in compliance.groupby("issue", sort=False):
@@ -775,7 +775,7 @@ def _departures(compliance: pd.DataFrame, orders: pd.DataFrame) -> str:
         verb = "were" if len(group) > 1 else "was"
         sentences += [lead] if lead else []
         sentences.append(body.format(" ".join(named) + f" {verb}").replace("  ", " "))
-    sentences.append("The record keeps every order as it was placed.")
+    sentences.append("The record keeps every trade as it was placed.")
     return " ".join(sentences)
 
 
@@ -805,16 +805,16 @@ def costs(page, monthly, implementation, daily):
              fmt.count(r["orders_without_bid_and_ask"]), fmt.bps(r["currency_conversion_bps"], False),
              fmt.bps(r["execution_against_nav_bps"], False), fmt.bps(r["implementation_cost_month_bps"], False)]
             for _, r in monthly.iterrows()] if len(monthly) else []  # fmt: skip
-    numeric = ("Commissions", "Half-spread", "Orders without bid and ask", "Conversion", "Price against net asset value",
+    numeric = ("Commissions", "Half-spread", "Trades without bid and ask", "Conversion", "Price against net asset value",
                "Month's implementation cost")
     table = _table(["Month"] + list(numeric), rows, numeric=numeric)
     missing = int(monthly["orders_without_bid_and_ask"].sum()) if len(monthly) else 0
-    note = ("Basis points of the portfolio's value on the day of each order. Price paid against net asset value is "
-            "the gap between each order's price and the ETF's net asset value of that day, beyond the half-spread. It "
+    note = ("Basis points of the portfolio's value on the day of each trade. Price paid against net asset value is "
+            "the gap between each trade's price and the ETF's net asset value of that day, beyond the half-spread. It "
             "is computed as the month's implementation cost minus commissions, half-spread and currency conversion, "
             f"so the four sources of a month add up to that month's implementation cost in {_ref('c8')}.")  # fmt: skip
     if missing:
-        which = f"the {NUMBER_WORD[missing].lower()} orders" if missing > 1 else "the one order"
+        which = f"the {NUMBER_WORD[missing].lower()} trades" if missing > 1 else "the one trade"
         note += (f" For {which} without a recorded bid and ask, the half-spread is not measured and is part of the "
                  "price paid against net asset value.")  # fmt: skip
     empty = None if len(monthly) else "Costs start with the first valuation day."
@@ -1776,7 +1776,7 @@ TRACKING_NOTE = (
     "weights from the cycle day, while the index blend takes them at the month end. Inside "
     "each sleeve the benchmark's shares of the components are taken as the fund's, so the figure leaves out the two "
     "funds' own tracking of their indices, and it leaves out all costs. It is no limit, and under rule 8 it is never a "
-    "reason for an order.")
+    "reason for a trade.")
 TRACKING_STUDY = (
     "{study} has the same measure as its objective: a constrained optimiser keeps a portfolio of French's 49 industries "
     "close to its benchmark, and each of six covariance estimators forecasts less tracking error than its portfolio "
@@ -1830,7 +1830,7 @@ def _tracking_notes(summary) -> str:
                      + f", it is {_basis_points(summary['tracking_error_highest'])} basis points, the highest of any day "
                      "since the first purchase.")  # fmt: skip
     low, high = rule_11.current_band()
-    parts.append(f"The estimated tracking error against the benchmark at the band's edge, fully invested, is "
+    parts.append(f"The estimated tracking error against the benchmark at either end of the band, fully invested, is "
                  f"{_basis_points(summary['tracking_error_band_edge'])} basis points a year, at {round(high * 100)}/"
                  f"{round((1 - high) * 100)} or {round(low * 100)}/{round((1 - low) * 100)}.")  # fmt: skip
     parts.append("The value at risk of the active return is the loss against the benchmark over one month at 95 per "
@@ -2090,15 +2090,15 @@ def _cost_of_ownership(page, costs, implementation, monthly, orders, now=None):
         valued = against[against.isin(["below", "above", "at"])]
         count, below = len(valued), int((valued == "below").sum())
         if round(latest) < 0 and count and below == count:
-            which = (f"each of the {NUMBER_WORD.get(count, str(count)).lower()} orders valued so far was" if count > 1
-                     else "the one order valued so far was")  # fmt: skip
-            impl += (f"It is negative because {which} executed below its day's net asset value ({_ref('c7')}). An order "
+            which = (f"each of the {NUMBER_WORD.get(count, str(count)).lower()} trades valued so far was" if count > 1
+                     else "the one trade valued so far was")  # fmt: skip
+            impl += (f"It is negative because {which} executed below its day's net asset value ({_ref('c7')}). A trade "
                      "fills at a price during the day and the net asset value is set at the close, so the gap can go either way. ")
         pending = _after_record(orders, now)
         if pending:
             impl += f"{pending} "
     else:
-        impl = f"Beside them, {_ref('c8')} gives the implementation cost from the first order. "
+        impl = f"Beside them, {_ref('c8')} gives the implementation cost from the first trade. "
     line = (f"The two ETFs' ongoing costs, from their key information documents, come to "
             f"{fmt.bps(weighted['ongoing_costs'] * 1e4, False)} a year at the portfolio's weights. Each ETF's ongoing costs "
             f"are its TER plus its transaction costs. {impl}The ongoing costs are taken inside the ETFs' net asset values, "
@@ -2280,7 +2280,7 @@ def _sources_text(allocation: pd.DataFrame, comparison: pd.DataFrame = None, mat
             f"{p2(msci['worst_fall_70_30'].max() - limit)}, {span(net)} per cent on its regional net returns at the "
             "same weights. So the test does not decide between 70/30 and 65/35 across the two sources. French's "
             "series decides because Kenneth French's library was the test's source fixed on 7 October 2026, before "
-            "the first order. MSCI's net returns in euro start in December 2000, four months after the peak of the "
+            "the first trade. MSCI's net returns in euro start in December 2000, four months after the peak of the "
             "worst fall, and with an estimated dividend in the months before or without one, 70/30's worst fall on "
             f"MSCI's indices moves by {p2(dividend.min())} to {p2(dividend.max())} points. Both sources can be "
             "downloaded and the test run again: MSCI's series from its public tool, and French's files from his "
@@ -2752,7 +2752,7 @@ def _alternative(daily: pd.DataFrame, fund: str) -> tuple:
     note = ("The portfolio's own line is not on the chart. Reference A stands for it, and the difference between the "
             "portfolio and reference A is the implementation cost, shown under Costs in the Performance view.")  # fmt: skip
     empty = None if len(data) >= 2 else "The S&P 500 alternative is drawn from the second valuation day."
-    asof = _asof(data["date"].iloc[-1], "100 is the starting amount before the first order") if len(data) else ""
+    asof = _asof(data["date"].iloc[-1], "100 is the starting amount before the first trade") if len(data) else ""
     wide, narrow = _date_axes(data["date"])
     layout = {"showlegend": True, "legend": {"y": 1.02}, "yaxis": {"title": {"text": "Growth of 100"}}, **wide,
               "hovermode": "closest"}  # fmt: skip
@@ -2857,8 +2857,8 @@ def _not_done(page, allocation: pd.DataFrame, us_test: pd.DataFrame, daily: pd.D
          "A signal is a view produced by a rule applied to data and tested on history. None enters the portfolio. The "
          "value of a forecasting skill grows with the square root of the number of independent bets it is applied "
          "to,{n5} and a portfolio of two funds with one decision a year makes about one bet a year, so no skill would "
-         "be detectable in its record and none would be worth its cost. At this portfolio's size the orders a signal "
-         "calls for cost more than the signal could earn, and the cost of each order is shown under {costs}. A portfolio "
+         "be detectable in its record and none would be worth its cost. At this portfolio's size the trades a signal "
+         "calls for cost more than the signal could earn, and the cost of each trade is shown under {costs}. A portfolio "
          "that carries a signal also becomes a test of that signal, and a few years of one portfolio cannot run that "
          "test. Signals belong in a separate study on decades of data, and a signal that passes its test there can "
          "enter the portfolio only through the yearly review of the rules, as a dated amendment with its test fixed "
@@ -3127,10 +3127,10 @@ def simulations(page, history, paths, monthly):
                "y": [fmt.rounded(v * 100, 1) for v in data["equity_weight_before_top_up"]],
                "line": {"color": "@equity", "width": 1.5},
                **_hover([f"{fmt.month_words(m)}: {fmt.pct(v)}" for m, v in zip(data["month"], data["equity_weight_before_top_up"])])},
-              {"type": "scatter", "mode": "markers", "name": "Band order", "x": [_month_end(m) for m in band["month"]],
+              {"type": "scatter", "mode": "markers", "name": "Band trade", "x": [_month_end(m) for m in band["month"]],
                "y": [fmt.rounded(v * 100, 1) for v in band["equity_weight_before_top_up"]],
                "marker": {"size": 11, "symbol": "diamond", "color": "@status_breach"},
-               **_hover([f"{fmt.month_words(m)}: band order, rule 5" for m in band["month"]])}]  # fmt: skip
+               **_hover([f"{fmt.month_words(m)}: band trade, rule 5" for m in band["month"]])}]  # fmt: skip
     layout = {"showlegend": True, "yaxis": {"title": {"text": "Equity weight, per cent"}, "range": [60, 80], "dtick": 5},
               "xaxis": {"type": "date", "tickformat": "%Y", "hoverformat": "%B %Y"},
               "shapes": [{"type": "rect", "xref": "paper", "yref": "y", "x0": 0, "x1": 1, "y0": low * 100,
@@ -3139,21 +3139,21 @@ def simulations(page, history, paths, monthly):
     orders = data["orders"].astype(int)
     outside = ((data["equity_weight_before_top_up"] < low) | (data["equity_weight_before_top_up"] > high)).sum()
     rows = [["Cycle days", fmt.count(len(data))],
-            ["Cycle days with one order", fmt.count((orders == 1).sum())],
-            ["Cycle days with two orders", fmt.count((orders == 2).sum())],
-            ["Cycle days with a band order", fmt.count(len(band))],
-            ["Months of the band orders", ", ".join(fmt.month_short(m) for m in band["month"])],
+            ["Cycle days with one trade", fmt.count((orders == 1).sum())],
+            ["Cycle days with two trades", fmt.count((orders == 2).sum())],
+            ["Cycle days with a band trade", fmt.count(len(band))],
+            ["Months of the band trades", ", ".join(fmt.month_short(m) for m in band["month"])],
             ["Months with the equity weight outside the band before the top-up", fmt.count(outside)],
-            ["Most orders on a cycle day, against the budget of five", fmt.count(orders.max())]]  # fmt: skip
+            ["Most trades on a cycle day, against the budget of five", fmt.count(orders.max())]]  # fmt: skip
     table = _table(["Count", "Value"], rows)
     note = (f"Simulation on index returns, monthly, in euro, gross of costs, with a starting amount of 100 and a top-up of "
             f"5 a month: {SAMPLE}, with the cycle at each month end in place of the 5th. The line is the equity weight at "
             "each month end, before the top-up. Each top-up buys the sleeve "
             "furthest below its target weight up to that weight, and the remainder buys the other sleeve (rule 4). The band "
-            "of rule 5 then applies. Every purchase counts as an order, whatever its size. The split is set on this "
+            "of rule 5 then applies. Every purchase counts as a trade, whatever its size. The split is set on this "
             f"sample. {SIMULATION_BASIS}")  # fmt: skip
     page.add("simulations", _section("Mechanics simulation", "simulations-mechanics",
-             sub="The rules applied to the allocation test's returns, for the counts of their orders"))  # fmt: skip
+             sub="The rules applied to the allocation test's returns, for the counts of their trades"))  # fmt: skip
     page.add("simulations", _card("c26", "Simulation: the equity weight in its band under the rules, 1999 to 2025",
              "Monthly, February 1999 to December 2025", "mandate/simulation_history.csv", table=table, note=note,
              height=320, wide=True), {"id": "c26", "traces": traces, "layout": layout})  # fmt: skip
@@ -3317,10 +3317,10 @@ def _log_notes(page, notes_list, next_cycle):
 
 def _log_reports(page, reports, orders, next_cycle):
     page.add("log", _section("Cycle reports", "log-cycles",
-             sub="Each rule that bears on the proposed orders, written before the orders, and the line after them"))  # fmt: skip
+             sub="Each rule that bears on the proposed trades, written before the trades, and the line after them"))  # fmt: skip
     if not reports:
         page.add("log", _card("cycles", "Cycle reports", "", None, plot=False, wide=True,
-                 empty=f"The first cycle report is written on the first cycle day, {next_cycle}, before its orders."))  # fmt: skip
+                 empty=f"The first cycle report is written on the first cycle day, {next_cycle}, before its trades."))  # fmt: skip
         return
     for month, text in sorted(reports.items(), reverse=True):
         path = f"cycles/{month}.md"
@@ -3330,9 +3330,9 @@ def _log_reports(page, reports, orders, next_cycle):
         rows = [[r["sleeve"].capitalize(), r["side"], r["rule"], r["inside_rule_7_window"], r["bid_and_ask_recorded"]]
                 for _, r in on_day.iterrows()]  # fmt: skip
         placed = (_table(["Sleeve", "Side", "Rule", "Inside 15:45 to 17:00", "Bid and ask recorded"], rows)
-                  if rows else '<p class="note">No order is in the record for this day.</p>')  # fmt: skip
+                  if rows else '<p class="note">No trade is in the record for this day.</p>')  # fmt: skip
         page.add("log", f'<article class="card wide report"><h3>{_esc(title)}</h3><p class="asof">Committed in {_history(path)}</p>'
-                 f'<div class="reportbody">{body}</div><p class="label">The orders of {_esc(fmt.day_words(day))} in the record</p>{placed}'
+                 f'<div class="reportbody">{body}</div><p class="label">The trades of {_esc(fmt.day_words(day))} in the record</p>{placed}'
                  f'{_source_line("cycles", (path, "outputs/orders.csv"))}</article>')  # fmt: skip
 
 
@@ -3366,9 +3366,9 @@ def log(page, monthly, notes_list=(), reports=None, orders=pd.DataFrame(), regis
          ("Drawdown", lambda r: fmt.pct(-r["drawdown"])),
          ("Worst fall to date", lambda r: fmt.pct(r["worst_fall_to_date"])),
          ("Volatility, 12 months", lambda r: fmt.pct(r["volatility_12m"]))]),
-        ("Weights, orders and contributions", [month, ("Equity", lambda r: fmt.pct(r["weight_equity"])),
+        ("Weights, trades and contributions", [month, ("Equity", lambda r: fmt.pct(r["weight_equity"])),
          ("Bonds", lambda r: fmt.pct(r["weight_bonds"])), ("Cash", lambda r: fmt.pct(r["weight_cash"])),
-         ("Drift", lambda r: fmt.points(r["drift_points"])), ("Orders", lambda r: fmt.count(r["orders"])),
+         ("Drift", lambda r: fmt.points(r["drift_points"])), ("Trades", lambda r: fmt.count(r["orders"])),
          ("Paid in, units", lambda r: fmt.index(r["contributions_in_units"])),
          ("Value, units", lambda r: fmt.index(r["value_in_units"])),
          ("Market effect", lambda r: fmt.pct(r["market_effect"], True)),
@@ -3389,7 +3389,7 @@ def log(page, monthly, notes_list=(), reports=None, orders=pd.DataFrame(), regis
     note = "Each chart's own table is under it, and every key figure is a cell of these tables or of outputs/portfolio_daily.csv."
     if len(_later_orders(orders, now)):
         note = ("Each chart's own table is under it, and every key figure is a cell of these tables or of outputs/portfolio_daily.csv, "
-                "except that the orders figure also counts the orders placed after the last net asset values.")
+                "except that the trades figure also counts the trades placed after the last net asset values.")
     pending = _after_record(orders, now)
     if pending:
         note += f" {pending}"
@@ -3448,7 +3448,7 @@ def _part_leads() -> dict:
         "contributions": _esc("Money paid in against gains and losses, in units of the starting amount."),
         "costs": _esc("What running the portfolio costs, measured against reference portfolio A, which follows the same "
                       "rules at net asset value without costs."),
-        "rebalancing": _esc("The equity weight against its band, and every order against the rules."),
+        "rebalancing": _esc("The equity weight against its band, and every trade against the rules."),
         "lookthrough": "The holdings of the two ETFs, weighted by each sleeve's weight in the portfolio, in three parts: "
                        + _link("lookthrough-equity", "the equity sleeve") + ", " + _link("lookthrough-bonds", "the bond sleeve")
                        + " and " + _link("lookthrough-portfolio", "the whole portfolio") + ", where currency exposure "
@@ -3734,16 +3734,16 @@ def _bases(out: dict, simulated: dict, correlation: tuple) -> dict:
         "comparisons-effects": effects_line,
         "c9": f"{LEDGER}, {HELD}, {FX} and {CALC}. {held_days}, two UCITS ETFs and cash, units of the starting amount",
         "c10": f"{LEDGER}, {HELD}, {FX} and {CALC}. {months}, two UCITS ETFs and cash, EUR",
-        "c7": (f"{LEDGER}, with each order's price and fee from the broker's confirmation and the Tradegate bid and ask "
-               f"saved before it, {HELD}, {FX} and {CALC}. {months}, every order, basis points of the portfolio"),
+        "c7": (f"{LEDGER}, with each trade's price and fee from the broker's confirmation and the Tradegate bid and ask "
+               f"saved before it, {HELD}, {FX} and {CALC}. {months}, every trade, basis points of the portfolio"),
         "c8": (f"{LEDGER}, {HELD}, {FX} and {CALC}. Daily from {day(impl['date'].iloc[0])}, the portfolio against "
                "reference portfolio A, basis points"),
         "ownership": (f"the two ETFs' key information documents of {kids}, {LEDGER}, {HELD}, {FX} and {CALC}. Ongoing "
                       f"costs at the weights of {weights_at}, the implementation cost from {day(impl['date'].iloc[0])}, "
                       "two UCITS ETFs, basis points"),
-        "c5": f"{LEDGER}, {HELD}, {FX} and {CALC}. {held_days}, with every order, two UCITS ETFs and cash, EUR",
-        "c6": (f"{LEDGER} and {CALC}. Every order since {day(orders['date'].min())}, counted by month"
-               if len(orders) else f"{LEDGER}. Every order, counted by month"),
+        "c5": f"{LEDGER}, {HELD}, {FX} and {CALC}. {held_days}, with every trade, two UCITS ETFs and cash, EUR",
+        "c6": (f"{LEDGER} and {CALC}. Every trade since {day(orders['date'].min())}, counted by month"
+               if len(orders) else f"{LEDGER}. Every trade, counted by month"),
         "c11a": look.replace(f"{FX} and {CALC}.", f"{FX}, MSCI's market classification and {CALC}.", 1),
         "c11b": look,
         "c12": look,
@@ -3801,7 +3801,7 @@ def _bases(out: dict, simulated: dict, correlation: tuple) -> dict:
         "c24": f"{LEDGER}, {HELD}, {FX} and {CALC}. {months}, two UCITS ETFs and cash, EUR",
         "quarterly": "each issue, built once from the tables of the commit it names. Quarterly",
         "notes": "the monthly note, written by hand after each cycle day, with its line of figures from the record. Monthly",
-        "cycles": ("the cycle report, which the program writes on the cycle day before any order, and the orders from "
+        "cycles": ("the cycle report, which the program writes on the cycle day before any trade, and the trades from "
                    f"{LEDGER}. Monthly, on each cycle day"),
     }
     bases["comparisons-ladder"] = bases["comparisons-differences"]
@@ -3885,7 +3885,7 @@ def build(out_dir: Path = None) -> Path:
     lead = (f"A real-money portfolio run under written rules{since}, with a target of {_whole(held[config.EQUITY])} per "
             f"cent in a global equity ETF and {_whole(held[config.BONDS])} per cent in a euro government bond ETF, funded "
             "by a starting amount and a fixed monthly top-up. Every figure is computed from the ledger, the private list of "
-            "every contribution and order, and from the issuers' published data.")  # fmt: skip
+            "every contribution and trade, and from the issuers' published data.")  # fmt: skip
     menu = quarterly_module.site_menu()
     documents = (f'<a href="{config.REPOSITORY_URL}/blob/main/rules/RULES.md">Rules</a>'
                  f'<a href="{config.REPOSITORY_URL}/blob/main/mandate/MANDATE.md">Mandate</a>'

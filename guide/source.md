@@ -2,7 +2,7 @@
 
 ## About the portfolio and this guide
 
-I run the rules-based portfolio with real money under written rules, which I fixed, and tagged in the public repository, before its first order. I hold two exchange-traded funds in it, or ETFs, which are funds whose shares are bought and sold on a stock exchange like the shares of a company: a global equity ETF and a euro government bond ETF. I paid in a starting amount before the first purchase, and I pay in a fixed contribution every month. The rules produce the orders I place, and I keep every departure from them, an order placed or left unplaced other than as the rules require, in a register. A program in that repository computes every figure on the dashboard from the ledger, the private list of my contributions and orders, and from the data the ETFs' issuers publish.
+I run the rules-based portfolio with real money under written rules, which I fixed, and tagged in the public repository, before its first trade. I hold two exchange-traded funds in it, or ETFs, which are funds whose shares are bought and sold on a stock exchange like the shares of a company: a global equity ETF and a euro government bond ETF. I paid in a starting amount before the first purchase, and I pay in a fixed contribution every month. The rules produce the trades I place, and I keep every departure from them, a trade placed or left unplaced other than as the rules require, in a register. A program in that repository computes every figure on the dashboard from the ledger, the private list of my contributions and trades, and from the data the ETFs' issuers publish.
 
 I publish those figures on the dashboard, which I rebuild every Monday and on each day I apply the rules. Its views are Overview, Performance, Portfolio, Risk and Method. The Overview says where the portfolio stands against its rules. Performance gives what the portfolio has returned, what I have paid in and what running it costs, and Portfolio what it holds and how the rules keep its weights near their targets. Risk estimates how far the portfolio could fall and applies the rules to a longer history, and Method explains how I set up the portfolio and holds the terms and the written record of each month.
 
@@ -16,13 +16,13 @@ The entries assume thirteen ideas, which recur across the views of the dashboard
 
 **Target weights, the split and the band.** A target weight is the weight the rules aim for in a sleeve. Rule 1 sets the target weights at 70 and 30 per cent for equity and bonds, rule 11 can change them, and the dashboard gives those in force. A split is the pair of target weights, written equity/bonds. The band is the interval five points either side of the equity target weight, from 65 to 75 per cent at the target weights of rule 1. Inside it I sell nothing, and when the equity weight is outside it on the day I apply the rules, I bring the portfolio back to its target weights that day.
 
-**The cycle day, the top-up and the orders.** The cycle day is the day each month on which I apply the rules: the 5th, or the first trading day after it when the 5th is not one, a trading day being a day on which Xetra, the Frankfurt exchange where both ETFs are listed in euro, is open. The top-up is the fixed monthly contribution, 5 per cent of the starting amount, which I pay in by the 2nd and invest on the cycle day in the sleeve furthest below its target weight. The rules allow at most five orders a month, and I place each between 15:45 and 17:00 Amsterdam time.
+**The cycle day, the top-up and the trades.** The cycle day is the day each month on which I apply the rules: the 5th, or the first trading day after it when the 5th is not one, a trading day being a day on which Xetra, the Frankfurt exchange where both ETFs are listed in euro, is open. The top-up is the fixed monthly contribution, 5 per cent of the starting amount, which I pay in by the 2nd and invest on the cycle day in the sleeve furthest below its target weight. A trade is a purchase or a sale of one ETF's shares on the account. The rules allow at most five trades a month, and I place each between 15:45 and 17:00 Amsterdam time.
 
 **Net asset value.** An ETF's net asset value is the value of one of its shares at the close of a day, as its issuer publishes it, usually on the next working day. The program values the portfolio at these values, and converts the equity ETF's from US dollars at the reference rate of the European Central Bank (ECB). Because the values arrive a day late, the figures end at the last day for which both ETFs have published one, and the date under the dashboard's title is that day.
 
 **Growth of 100, with contributions removed.** Most charts of returns start at 100 and show what 100 of the starting amount would have become. The program removes contributions from these lines, so a top-up does not count as a gain: each day's change is the return on the money the portfolio held that day, and the program chains the days together. This is the time-weighted return. The money-weighted return counts the timing of the contributions as well, since it is the rate at which the contributions, each from its own date, grow to the portfolio's value. The two differ when money arrives just before a rise or a fall.
 
-**Reference portfolios A and B.** A reference portfolio is a portfolio computed from the same contributions and the same prices as the portfolio, without costs. Reference portfolio A follows the same rules and buys at net asset value, so it is the portfolio as the rules would have run it if placing an order cost nothing. Reference portfolio B receives the same contributions and goes back to the target weights on every cycle day.
+**Reference portfolios A and B.** A reference portfolio is a portfolio computed from the same contributions and the same prices as the portfolio, without costs. Reference portfolio A follows the same rules and buys at net asset value, so it is the portfolio as the rules would have run it if placing a trade cost nothing. Reference portfolio B receives the same contributions and goes back to the target weights on every cycle day.
 
 **The implementation cost.** The implementation cost is reference portfolio A's value relative to the portfolio's, with contributions removed: what running the portfolio has cost against the rules followed at no cost. A basis point is one hundredth of a percentage point, so 10 basis points are 0.1 per cent, and I give the implementation cost in basis points. The implementation cost is positive when the portfolio is worth less than reference portfolio A and negative when it is worth more, as when a purchase of mine filled below the day's net asset value.
 
@@ -37,6 +37,8 @@ The entries assume thirteen ideas, which recur across the views of the dashboard
 **Exhibits and their parts.** Every chart is a figure, and every table that stands on its own is a table, and the program numbers each in page order across the views. Under the title, a line gives the unit or the dates and the basis of the numbers. A note explains what the exhibit shows. The source line gives where its data come from, how the program calculates them, how often and over which dates, what they cover and the currency, then the file in the repository that holds its numbers. A Table toggle opens the numbers behind the chart. Nothing depends on hovering over a chart, since every value is in its table.
 
 **The index blend and the comparators.** The benchmark, the portfolio against which a manager's work is measured, is here the index blend: the indices of the two ETFs, MSCI ACWI net total return and the Bloomberg Euro-Aggregate Treasury index, in euro, at the target weights, rebalanced at each month end. A comparator is a portfolio that receives the same contributions on the same days, valued without costs, and differs from the portfolio in one choice, such as another split, a single fund, the global market portfolio, which holds every asset class at its share of the world's invested market value, or savings at the euro short-term rate, the rate at which banks borrow euro overnight without collateral.
+
+Four of the terms defined above are also referred to by other names: a trade as an order, the word the rules and the mandate use; growth per year as the compound annual growth rate, or CAGR; the worst fall as the maximum drawdown; and the look-through as an x-ray of the portfolio.
 
 ## How to find what you need
 
@@ -58,7 +60,7 @@ The entries named after each question below answer it.
 - The split between shares and bonds, against the target and the band: [The key figures](#the-key-figures), ⟦c2⟧
 - How far the portfolio is below its last peak: [The key figures](#the-key-figures), ⟦c4⟧
 - What the rules would do on the next cycle day: ⟦c2⟧, [Cycle reports](#log-cycles)
-- The orders I placed this month, against the allowance of five: [The key figures](#the-key-figures), ⟦c6⟧
+- The trades I placed this month, against the allowance of five: [The key figures](#the-key-figures), ⟦c6⟧
 - The portfolio's terms in one place, i.e., the funds, the band, the contributions, the costs and the benchmark: [Key facts](#key-facts)
 
 **Returns**
@@ -88,7 +90,7 @@ The entries named after each question below answer it.
 - How volatile the portfolio is, and how much it could lose in a month: [The risk tiles](#the-risk-tiles)
 - How far it could fall over years: ⟦c25⟧, ⟦c28⟧, ⟦stress⟧
 - Which parts of the portfolio carry its risk: ⟦c30⟧, ⟦c31⟧, ⟦c32⟧
-- How often the rules call for orders, and how they behaved over 1999 to 2025: ⟦c26⟧, ⟦c27a⟧, ⟦c27b⟧
+- How often the rules call for trades, and how they behaved over 1999 to 2025: ⟦c26⟧, ⟦c27a⟧, ⟦c27b⟧
 
 **The design and the record**
 
@@ -104,9 +106,9 @@ The entries named after each question below answer it.
 
 The navy strip and the title block at the top, the bar of views and the footer stay the same on every view.
 
-**The menu and the title block.** The navy strip at the top carries the site's menu. Under it, the title block gives a line on what the dashboard covers, the date of the figures and the day of the last build, and links to the rules, the mandate, this guide and the code. When the prices and the holdings have different dates, as after a cycle day whose orders are not yet valued, the title block gives both dates.
+**The menu and the title block.** The navy strip at the top carries the site's menu. Under it, the title block gives a line on what the dashboard covers, the date of the figures and the day of the last build, and links to the rules, the mandate, this guide and the code. When the prices and the holdings have different dates, as after a cycle day whose trades are not yet valued, the title block gives both dates.
 
-**The bar of views.** The five views are tabs in one bar, which stays at the top of the screen as the page scrolls, and each view opens with one line that says what it shows. On a narrow phone the bar scrolls sideways, and a fade marks each edge beyond which more tabs lie. A link to a part of a view opens that view at that part, and a link to a part keeps working when the page is rearranged.
+**The bar of views.** The five views are tabs in one bar, which stays at the top of the screen as the page scrolls, and each view opens with one line that says what it shows. On a narrow phone the bar scrolls sideways, and a fade marks each side beyond which more tabs lie. A link to a part of a view opens that view at that part, and a link to a part keeps working when the page is rearranged.
 
 **The footer.** The footer states the basis of the returns: in euro, at the issuers' net asset values, after costs, time-weighted except where the money-weighted return is named, and no evidence for the rules, since past performance is no guide to future returns. It closes with the date of the last build and a link to the code.
 
@@ -124,7 +126,7 @@ The four key figures are the ones a reader checks first, each with a line under 
 
 **Drawdown now.** The fall of the growth of 100 below its previous peak on the record's date, in per cent. Zero means that the portfolio is at a new peak.
 
-**Orders this month.** The orders I placed in the current month, against the allowance of five set by rule 6. Unlike the record, this figure also counts orders I placed after the last net asset values, since the allowance applies to orders as I place them.
+**Trades this month.** The trades I placed in the current month, against the allowance of five set by rule 6. Unlike the record, this figure also counts trades I placed after the last net asset values, since the allowance applies to trades as I place them.
 
 The sentence under the key figures gives the return since the first purchase in two forms, both in euro and after costs. The time-weighted return is the growth of 100 of ⟦c3⟧, less 100, in per cent, with contributions removed. The money-weighted return counts the timing of the contributions as well, which the time-weighted return removes. Within the first year both are cumulative and not annualised, and I show no annual figure, since I show past performance for complete twelve-month periods only. From the first full year on, I give both per year.
 
@@ -132,13 +134,13 @@ The sentence under the key figures gives the return since the first purchase in 
 
 ⟦c2⟧ shows the weights of the two sleeves on the record's date against their target weights. Each bar is a sleeve's weight, navy for equity and slate grey for bonds, with its value at its end, and the black tick on each bar is its target weight. The shaded interval behind the equity bar is the band, from ⟦value:band_low⟧ to ⟦value:band_high⟧ per cent, labelled above it. The bond sleeve has no band of its own, since its weight is what the equity weight and the cash leave. The note gives cash, the contributions not yet invested, and the table lists all three weights.
 
-The figure shows what the rules would do on the next cycle day at these weights. When the equity bar ends inside the shaded interval, the rules sell nothing on that day and the top-up alone moves the weights towards their targets. When it ends outside, I bring the portfolio back to its target weights on the next cycle day (rule 5). An order I place after the last net asset values enters the figure with the next ones, and the note names it.
+The figure shows what the rules would do on the next cycle day at these weights. When the equity bar ends inside the shaded interval, the rules sell nothing on that day and the top-up alone moves the weights towards their targets. When it ends outside, I bring the portfolio back to its target weights on the next cycle day (rule 5). A trade I place after the last net asset values enters the figure with the next ones, and the note names it.
 
 ### ⟦c4⟧ Drawdown against the mandate's risk limit
 
 ⟦c4⟧ shows how far the portfolio has been below its previous peak on each day since the first purchase. The filled navy area is the drawdown, drawn downwards, so the deeper the area, the larger the fall, and the end of the line carries the latest value. The axis runs to the mandate's outer bound of 40 per cent, or deeper once a fall passes it, and the dashed line is its risk limit, tested as 35 per cent. The grey line, from the second month end, is the index blend's drawdown at month ends, and the note gives the worst fall to date.
 
-The figure and the mandate measure falls differently. The mandate's test used month-end values, which miss falls that reverse within a month, while the figure uses daily values, so the worst daily fall is at least as deep as the worst month-end fall. A drawdown is never a reason to act: under rule 8 a fall in prices neither pauses the cycle nor adds an order.
+The figure and the mandate measure falls differently. The mandate's test used month-end values, which miss falls that reverse within a month, while the figure uses daily values, so the worst daily fall is at least as deep as the worst month-end fall. A drawdown is never a reason to act: under rule 8 a fall in prices neither pauses the cycle nor adds a trade.
 
 ### ⟦#key-facts⟧ Key facts
 
@@ -150,7 +152,7 @@ The Performance view shows what the portfolio has returned since the first purch
 
 ### ⟦c3⟧ Growth of 100: the portfolio, the reference portfolios and the index blend
 
-⟦c3⟧ shows what 100 of the starting amount has become since I invested it, beside the two reference portfolios and the index blend, all with contributions removed. The navy line is the portfolio, labelled with its last value. The dark grey line is reference portfolio A, the same rules without costs: the same contributions, and the rules applied to its own values on the same cycle days, with its orders filled at the day's net asset value in fractional units and no commission or spread. The mid grey dotted line is reference portfolio B, back to the target weights on every cycle day. On a cycle day on which the top-up alone brings reference portfolio A back to the target weights, the two end the day alike, so the dotted line lies on the dark grey one until a month in which the top-up is not enough, and the note under the figure says so while it does. The light grey line is the index blend, the portfolio's benchmark: MSCI ACWI net total return and the Bloomberg Euro-Aggregate Treasury index, in euro, at the target weights, rebalanced at each month end to the target weights in force on that day. The target weights are 70 and 30 per cent until rule 11 changes them, and a change enters the blend at the first month end after the cycle day it applies from. The blend is monthly, starts at the portfolio's level on the first month end, and ⟦c3⟧ shows it once a second month's returns are published.
+⟦c3⟧ shows what 100 of the starting amount has become since I invested it, beside the two reference portfolios and the index blend, all with contributions removed. The navy line is the portfolio, labelled with its last value. The dark grey line is reference portfolio A, the same rules without costs: the same contributions, and the rules applied to its own values on the same cycle days, with its trades filled at the day's net asset value in fractional units and no commission or spread. The mid grey dotted line is reference portfolio B, back to the target weights on every cycle day. On a cycle day on which the top-up alone brings reference portfolio A back to the target weights, the two end the day alike, so the dotted line lies on the dark grey one until a month in which the top-up is not enough, and the note under the figure says so while it does. The light grey line is the index blend, the portfolio's benchmark: MSCI ACWI net total return and the Bloomberg Euro-Aggregate Treasury index, in euro, at the target weights, rebalanced at each month end to the target weights in force on that day. The target weights are 70 and 30 per cent until rule 11 changes them, and a change enters the blend at the first month end after the cycle day it applies from. The blend is monthly, starts at the portfolio's level on the first month end, and ⟦c3⟧ shows it once a second month's returns are published.
 
 Three comparisons sit on this chart, and each measures one thing. The gap between the portfolio and reference portfolio A is the implementation cost, which ⟦c8⟧ follows. The gap between reference portfolio A and reference portfolio B is the drift effect: reference portfolio B's return minus reference portfolio A's, which measures going back to the target weights on every cycle day in place of letting the weights drift inside the band, before costs. The gap between the portfolio and the index blend adds the tracking difference of the two ETFs, each fund's calendar-year return minus its index's, and from the twelfth month end ⟦attribution⟧ splits it into these three parts. Over a record this short, none of the gaps says whether the rules are good ones.
 
@@ -226,15 +228,15 @@ The Contributions part separates the money paid in from the gains and losses on 
 
 ### ⟦#costs⟧ Costs
 
-The Costs part measures what running the portfolio costs. It separates two kinds of cost: the cost of placing the portfolio's orders, measured against reference portfolio A, and the ETFs' own yearly costs, which the ETFs take inside their net asset values.
+The Costs part measures what running the portfolio costs. It separates two kinds of cost: the cost of placing the portfolio's trades, measured against reference portfolio A, and the ETFs' own yearly costs, which the ETFs take inside their net asset values.
 
 ### ⟦c7⟧ Cost per month by source
 
-⟦c7⟧ splits each month's implementation cost into four sources. Each bar is a month, in basis points of the portfolio's value on the day of each order, and its four parts are shades of navy, from the darkest for the price paid against net asset value, through the currency conversion and the half-spread at execution, to the lightest for the commissions. A part below zero is a saving. The table adds the orders without a recorded bid and ask and the month's total.
+⟦c7⟧ splits each month's implementation cost into four sources. Each bar is a month, in basis points of the portfolio's value on the day of each trade, and its four parts are shades of navy, from the darkest for the price paid against net asset value, through the currency conversion and the half-spread at execution, to the lightest for the commissions. A part below zero is a saving. The table adds the trades without a recorded bid and ask and the month's total.
 
-The four sources have exact meanings. The half-spread is half the gap between the ask and the bid quoted when an order is placed, which is what buying or selling at once costs at that moment. The commissions are the broker's fees, and the currency conversion is the cost of changing euro into another currency, which neither ETF needs, since I buy both in euro, so this part is zero. The price paid against net asset value is the gap between each order's price and the ETF's net asset value of that day, beyond the half-spread. The program computes it as the month's implementation cost minus the other three, so the four parts of a month add up to that month's implementation cost in ⟦c8⟧. For an order without a recorded bid and ask the program cannot measure the half-spread, and it stays inside the price paid against net asset value.
+The four sources have exact meanings. The half-spread is half the gap between the ask and the bid quoted when a trade is placed, which is what buying or selling at once costs at that moment. The commissions are the broker's fees, and the currency conversion is the cost of changing euro into another currency, which neither ETF needs, since I buy both in euro, so this part is zero. The price paid against net asset value is the gap between each trade's price and the ETF's net asset value of that day, beyond the half-spread. The program computes it as the month's implementation cost minus the other three, so the four parts of a month add up to that month's implementation cost in ⟦c8⟧. For a trade without a recorded bid and ask the program cannot measure the half-spread, and it stays inside the price paid against net asset value.
 
-One month's sign says little. An order fills at a price during the day while the net asset value is set at the close, so the price paid against net asset value can be negative as well as positive.
+One month's sign says little. A trade fills at a price during the day while the net asset value is set at the close, so the price paid against net asset value can be negative as well as positive.
 
 ### ⟦c8⟧ Implementation cost, cumulative
 
@@ -246,7 +248,7 @@ The line and ⟦c7⟧ are two views of the same cost. A cost of 10 basis points 
 
 ⟦ownership⟧ sets the ETFs' yearly costs beside the implementation cost. For each ETF it gives the ongoing costs, its TER, or total expense ratio, plus its transaction costs, as the ETF's key information document states them, with the document's date and the ETF's weight. The portfolio's row weights the two ETFs by their sleeve weights, and a cash row completes the weights.
 
-The note sets the implementation cost of ⟦c8⟧ beside the ongoing costs and explains its sign order by order. The two numbers measure different things: the ongoing costs are what holding the ETFs costs every year, which the ETFs take inside their values, and the implementation cost is what placing the portfolio's own orders has cost since the first purchase.
+The note sets the implementation cost of ⟦c8⟧ beside the ongoing costs and explains its sign trade by trade. The two numbers measure different things: the ongoing costs are what holding the ETFs costs every year, which the ETFs take inside their values, and the implementation cost is what placing the portfolio's own trades has cost since the first purchase.
 
 ## ⟦view:portfolio⟧ Portfolio
 
@@ -254,19 +256,19 @@ The Portfolio view shows what the portfolio holds and how the rules keep the equ
 
 ### ⟦#rebalancing⟧ Rebalancing
 
-The Rebalancing part shows the equity weight against its band and every order against the rules. Rebalancing means moving the weights back towards the target weights, through the top-ups (rule 4) or through the band (rule 5).
+The Rebalancing part shows the equity weight against its band and every trade against the rules. Rebalancing means moving the weights back towards the target weights, through the top-ups (rule 4) or through the band (rule 5).
 
-### ⟦c5⟧ Equity weight in its band, with every order
+### ⟦c5⟧ Equity weight in its band, with every trade
 
-⟦c5⟧ follows the equity weight day by day since the first purchase and marks each order on the day I placed it. The navy line is the equity weight, the shaded interval is the band in force, and the black line is the target weight in force. A navy dot marks a purchase of the equity ETF and a smaller slate dot a purchase of the bond ETF, drawn smaller so that a day with both purchases shows both. A red diamond labelled "Band order" marks a day on which I brought the portfolio back to its target weights under rule 5, and an open orange circle marks an order that the rules called for and that I did not place. The table gives each day's weights of equity, bonds and cash.
+⟦c5⟧ follows the equity weight day by day since the first purchase and marks each trade on the day I placed it. The navy line is the equity weight, the shaded interval is the band in force, and the black line is the target weight in force. A navy dot marks a purchase of the equity ETF and a smaller slate dot a purchase of the bond ETF, drawn smaller so that a day with both purchases shows both. A red diamond labelled "Band trade" marks a day on which I brought the portfolio back to its target weights under rule 5, and an open orange circle marks a trade that the rules called for and that I did not place. The table gives each day's weights of equity, bonds and cash.
 
-Between cycle days the line moves with markets alone, since I place no order. On a cycle day the top-up moves it towards its target weight, and only when the weight has left the band do I bring it back to the target weight exactly. An order I place after the last net asset values enters the figure with the next ones, and the note names it.
+Between cycle days the line moves with markets alone, since I place no trade. On a cycle day the top-up moves it towards its target weight, and only when the weight has left the band do I bring it back to the target weight exactly. A trade I place after the last net asset values enters the figure with the next ones, and the note names it.
 
-### ⟦c6⟧ Orders per month against the allowance of five
+### ⟦c6⟧ Trades per month against the allowance of five
 
-⟦c6⟧ counts the orders I placed in each month. Each bar is a month's orders, and the line at five is the allowance of rule 6, the number of orders a month that the account's plan carries without commission. The table lists every order with its date, sleeve, side and the rule that called for it, whether I placed it inside rule 7's window of 15:45 to 17:00 Amsterdam time, and whether I recorded the bid and ask when I placed it.
+⟦c6⟧ counts the trades I placed in each month. Each bar is a month's trades, and the line at five is the allowance of rule 6, the number of trades a month that the account's plan carries without commission. The table lists every trade with its date, sleeve, side and the rule that called for it, whether I placed it inside rule 7's window of 15:45 to 17:00 Amsterdam time, and whether I recorded the bid and ask when I placed it.
 
-The rules name no day for the first purchases, with which I invested the starting amount on 8 October 2026. Apart from them, the rules call for orders on the cycle day only, at most two, so any other order, or an order outside the window, departs from the rules. The note names each departure, and the departures register in the Method view's Log, ⟦departures⟧, keeps it with its consequence.
+The rules name no day for the first purchases, with which I invested the starting amount on 8 October 2026. Apart from them, the rules call for trades on the cycle day only, at most two, so any other trade, or a trade outside the window, departs from the rules. The note names each departure, and the departures register in the Method view's Log, ⟦departures⟧, keeps it with its consequence.
 
 ### ⟦#lookthrough⟧ Look-through
 
@@ -358,7 +360,7 @@ Eight tiles give the risk estimates, each with its basis in the line under it.
 
 **Estimated volatility.** The standard deviation of the portfolio's return over a year, estimated from the components' monthly returns over the last 120 months, at the latest look-through weights. The note under the tiles gives the duration the three maturity groups imply beside the fund's reported duration, and the same estimate with the groups scaled to the fund's duration, which the record keeps beside the first from the November 2026 month end.
 
-**Estimated tracking error.** The active return is the portfolio's return less the benchmark's, and a component's active weight is its weight in the portfolio less its weight in the benchmark. The estimated tracking error against the benchmark is the standard deviation of the active return over a year that the components' covariance implies for today's active weights. The benchmark holds the target weights of rule 1. The figure covers the split between equity and bonds and the portfolio's cash. Inside each sleeve the program takes the benchmark's shares of the components as the fund's, so the figure leaves out the two funds' own tracking of their indices, and it leaves out all costs. The line under it gives the value at risk of the active return, the loss against the benchmark over one month at 95 per cent, from the normal distribution and from the 120 months. The note gives the figure at the band's edge, fully invested, and the day since the first purchase whose weights give the highest figure at today's covariance. It is no limit, and under rule 8 never a reason for an order. The realised tracking error against the benchmark, from monthly differences, appears in the first pane of the comparisons from the sixth month end, and the two figures stand side by side without either testing the other.
+**Estimated tracking error.** The active return is the portfolio's return less the benchmark's, and a component's active weight is its weight in the portfolio less its weight in the benchmark. The estimated tracking error against the benchmark is the standard deviation of the active return over a year that the components' covariance implies for today's active weights. The benchmark holds the target weights of rule 1. The figure covers the split between equity and bonds and the portfolio's cash. Inside each sleeve the program takes the benchmark's shares of the components as the fund's, so the figure leaves out the two funds' own tracking of their indices, and it leaves out all costs. The line under it gives the value at risk of the active return, the loss against the benchmark over one month at 95 per cent, from the normal distribution and from the 120 months. The note gives the figure at either end of the band, fully invested, and the day since the first purchase whose weights give the highest figure at today's covariance. It is no limit, and under rule 8 never a reason for a trade. The realised tracking error against the benchmark, from monthly differences, appears in the first pane of the comparisons from the sixth month end, and the two figures stand side by side without either testing the other.
 
 **Estimated worst fall over ten years.** The median worst fall over ten years in the bootstrap of the allocation test (⟦c25⟧), at the split nearest the equity weight on the record's date. The line under it adds the 95th percentile, the fall exceeded in one path in twenty.
 
@@ -404,7 +406,7 @@ The first section shows how often the rules act. It runs them on the allocation 
 
 ### ⟦c26⟧ Simulation: the equity weight in its band under the rules
 
-⟦c26⟧ follows the equity weight at each month end from February 1999 to December 2025, before the top-up, with the band and the target. The simulation spends each top-up on the sleeve furthest below its target weight, and brings the portfolio back to 70/30 when the weight leaves the band. The red diamonds mark the months with a band order. The table counts the cycle days with one and with two orders and the band orders, and gives the most orders on one cycle day against the allowance of five. Every purchase counts as an order, whatever its size.
+⟦c26⟧ follows the equity weight at each month end from February 1999 to December 2025, before the top-up, with the band and the target. The simulation spends each top-up on the sleeve furthest below its target weight, and brings the portfolio back to 70/30 when the weight leaves the band. The red diamonds mark the months with a band trade. The table counts the cycle days with one and with two trades and the band trades, and gives the most trades on one cycle day against the allowance of five. Every purchase counts as a trade, whatever its size.
 
 ### ⟦#simulations-history⟧ Historical simulation
 
@@ -498,11 +500,11 @@ Each row is a fund, numbered in rank order, and each mark is one calendar year: 
 
 ### ⟦controls⟧ Controls
 
-⟦controls⟧ lists the checks on the record, each with how often it runs and where its evidence is: the ledger against the broker's statements each month, the ledger against rules 7 and 10 at each build, the cycle report written before the orders, the departures register, the test that no private value appears in a public file, the fingerprint of the private values, the checks on the public text, and the rebuild of the page from the committed tables.
+⟦controls⟧ lists the checks on the record, each with how often it runs and where its evidence is: the ledger against the broker's statements each month, the ledger against rules 7 and 10 at each build, the cycle report written before the trades, the departures register, the test that no private value appears in a public file, the fingerprint of the private values, the checks on the public text, and the rebuild of the page from the committed tables.
 
 ### ⟦#method-rules⟧ The rules
 
-The rules card shows `rules/RULES.md`: the ten rules as I fixed them before the first order and tagged them `rules-v1.0`, rule 11, which I added by an amendment and tagged `rules-v1.1` and which is in force from the cycle day of 5 January 2027, and the table of amendments. Rule 1 sets the target weights of 70 and 30 per cent and rule 2 the starting amount and the top-up. Rule 3 sets the cycle day, rule 4 how the top-up rebalances and rule 5 the band. Rule 6 sets the allowance of five orders a month and rule 7 the window for orders and what the ledger records for each. Rule 8 forbids any order outside the rules, so news adds no purchase and a fall in prices does not pause the cycle. Rule 9 sets how a rule changes, by a dated amendment that applies from the first cycle day at least 30 days after its commit, with the first review in October 2027, and rule 10 how I record a sale. Rule 11 moves the target weights to the largest split within 35 per cent when the allocation test, run again at each month end on the equity ETF's weights by region, gives the same split, other than the target, at two month ends in a row. No order follows from the change itself, and the top-ups move the weights towards the new target. The card also explains how I chose the two ETFs and how a fingerprint fixes the private euro amounts without publishing them.
+The rules card shows `rules/RULES.md`: the ten rules as I fixed them before the first trade and tagged them `rules-v1.0`, rule 11, which I added by an amendment and tagged `rules-v1.1` and which is in force from the cycle day of 5 January 2027, and the table of amendments. Rule 1 sets the target weights of 70 and 30 per cent and rule 2 the starting amount and the top-up. Rule 3 sets the cycle day, rule 4 how the top-up rebalances and rule 5 the band. Rule 6 sets the allowance of five trades a month and rule 7 the window for trades and what the ledger records for each. Rule 8 forbids any trade outside the rules, so news adds no purchase and a fall in prices does not pause the cycle. Rule 9 sets how a rule changes, by a dated amendment that applies from the first cycle day at least 30 days after its commit, with the first review in October 2027, and rule 10 how I record a sale. Rule 11 moves the target weights to the largest split within 35 per cent when the allocation test, run again at each month end on the equity ETF's weights by region, gives the same split, other than the target, at two month ends in a row. No trade follows from the change itself, and the top-ups move the weights towards the new target. The card also explains how I chose the two ETFs and how a fingerprint fixes the private euro amounts without publishing them.
 
 ### ⟦#method-projects⟧ Other projects
 
@@ -522,19 +524,19 @@ One report covers each quarter. Each report is a page, with a PDF printed from i
 
 ### ⟦#log-notes⟧ Monthly notes
 
-After each cycle day I write a note of 120 to 200 words that says what happened and why. Its first line gives the cycle day, and a line of figures written by the program gives the day I recorded the top-up, the equity weight before and after the cycle day, whether the band was triggered, the orders I placed against those proposed, the implementation cost of the month before and any departure from the rules.
+After each cycle day I write a note of 120 to 200 words that says what happened and why. Its first line gives the cycle day, and a line of figures written by the program gives the day I recorded the top-up, the equity weight before and after the cycle day, whether the band was triggered, the trades I placed against those proposed, the implementation cost of the month before and any departure from the rules.
 
 ### ⟦#log-cycles⟧ Cycle reports
 
-On each cycle day, before any order, the program writes the cycle report: each rule that bears on the proposed orders, its figure and a pass or a fail, and the orders proposed. After the orders, one line compares what I placed with what the program proposed, and under each report the dashboard lists that day's orders as the record holds them.
+On each cycle day, before any trade, the program writes the cycle report: each rule that bears on the proposed trades, its figure and a pass or a fail, and the trades proposed. After the trades, one line compares what I placed with what the program proposed, and under each report the dashboard lists that day's trades as the record holds them.
 
 ### ⟦departures⟧ ⟦#log-departures⟧ Departures register
 
-⟦departures⟧ lists every departure from the rules since the first purchase, that is, every order placed, or left unplaced, other than as the rules require. Each row gives the date, the rule, what happened and its consequence. A departure stays in the record as it happened, and I never correct it after the event.
+⟦departures⟧ lists every departure from the rules since the first purchase, that is, every trade placed, or left unplaced, other than as the rules require. Each row gives the date, the rule, what happened and its consequence. A departure stays in the record as it happened, and I never correct it after the event.
 
 ### ⟦c24⟧ ⟦#log-table⟧ The monthly table
 
-⟦c24⟧ holds every figure behind the key figures and charts, by month, in three blocks. The first block gives returns and risk: the month's return, the time-weighted return since the first purchase, the money-weighted return, cumulative and per year, the drawdown, the worst fall to date and, from the twelfth month, the volatility of the last twelve monthly returns. The second gives the weights at the month end, the drift, the orders, the money paid in and the value in units, and the market effect and the contribution. The third gives the costs in basis points: commissions, half-spread, the price paid against net asset value, and the implementation cost of the month and cumulative. Every key figure is a cell of these tables or of `outputs/portfolio_daily.csv`, except that the orders figure also counts orders I placed after the last net asset values.
+⟦c24⟧ holds every figure behind the key figures and charts, by month, in three blocks. The first block gives returns and risk: the month's return, the time-weighted return since the first purchase, the money-weighted return, cumulative and per year, the drawdown, the worst fall to date and, from the twelfth month, the volatility of the last twelve monthly returns. The second gives the weights at the month end, the drift, the trades, the money paid in and the value in units, and the market effect and the contribution. The third gives the costs in basis points: commissions, half-spread, the price paid against net asset value, and the implementation cost of the month and cumulative. Every key figure is a cell of these tables or of `outputs/portfolio_daily.csv`, except that the trades figure also counts trades I placed after the last net asset values.
 
 ## Index
 
@@ -572,7 +574,6 @@ Subjects from A to Z, each with the entries that cover it. Terms defined in a se
 - **Monthly notes**: [Monthly notes](#log-notes)
 - **Monthly table**: ⟦c24⟧
 - **Net asset value**: [Before you start](#before-you-start)
-- **Orders**: ⟦c5⟧, ⟦c6⟧, [Cycle reports](#log-cycles)
 - **Quarterly reports**: [Quarterly reports](#log-quarterly)
 - **Range chance alone produces**: [Comparisons](#comparisons), ⟦comparisons⟧, ⟦comparisons-differences⟧
 - **Rebalancing**: [Rebalancing](#rebalancing), ⟦c5⟧, ⟦c26⟧
@@ -587,4 +588,5 @@ Subjects from A to Z, each with the entries that cover it. Terms defined in a se
 - **Splits**: ⟦comparisons-splits⟧, ⟦c21⟧, ⟦c25⟧
 - **Tracking difference**: ⟦c22⟧, ⟦attribution⟧
 - **Tracking error**: [The risk tiles](#the-risk-tiles), ⟦comparisons-same-rules⟧
+- **Trades**: ⟦c5⟧, ⟦c6⟧, [Cycle reports](#log-cycles)
 - **Volatility**: [Before you start](#before-you-start), [The risk tiles](#the-risk-tiles), ⟦comparisons-ladder⟧

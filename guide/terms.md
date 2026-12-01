@@ -18,9 +18,9 @@ The definition of every term the dashboard and the guide use in a sense of their
 - **Contribution**: money paid into the portfolio, i.e., the starting amount and each top-up, which is 5 per cent of the starting amount.
 - **Covariance**: how far two returns move together, in the units of variance, the square of volatility: their correlation times the product of their standard deviations.
 - **Cycle day**: the day each month on which the rules are applied. It is the 5th, or the first trading day after it when the 5th is not one.
-- **Cycle report**: the file `cycles/YYYY-MM.md`, written on a cycle day before any order, with each rule that bears on the proposed orders, its figure and a pass or a fail, and one line after the orders that compares them with the proposal. From the cycle day of 7 December 2026 it is committed and pushed before the first order of the day, and the line after the orders, which compares them with the proposal, is a second commit, so that the history shows the order.
+- **Cycle report**: the file `cycles/YYYY-MM.md`, written on a cycle day before any trade, with each rule that bears on the proposed trades, its figure and a pass or a fail, and one line after the trades that compares them with the proposal. From the cycle day of 7 December 2026 it is committed and pushed before the first trade of the day, and the line after the trades, which compares them with the proposal, is a second commit, so that the history shows the order.
 - **Deciding series**: the allocation test's equity series, Kenneth French's market returns for five regions at the equity ETF's weights by region, the same weights in every month of the history. The two MSCI series beside it choose nothing.
-- **Departure**: an order placed, or left unplaced, other than as the rules require. The departures register lists each one with its rule and its consequence.
+- **Departure**: a trade placed, or left unplaced, other than as the rules require. The departures register lists each one with its rule and its consequence.
 - **Dollar effect**: the difference in the share of equity in the invested part times the gap between the equity ETF's return in euro and in US dollars. With the split effect it gives the effect of the split in euro.
 - **Drawdown**: the fall in the portfolio's value below its previous peak on a given day, with contributions removed, in per cent.
 - **Drift effect**: reference portfolio B's return minus reference portfolio A's. It measures going back to the target weights on every cycle day in place of letting the weights drift inside the band, before costs.
@@ -36,12 +36,12 @@ The definition of every term the dashboard and the guide use in a sense of their
 - **Forecast's calibration**: the standard deviation, over the months that have a forecast, of each month's return divided by the monthly volatility estimated for it at the end of the month before. 1 means the estimates matched the returns, and above 1 that they were too low.
 - **Global market portfolio**: every asset class held at its share of the world's invested market value, here by the weights of Doeswijk, Lam and Swinkels (2014, data update 2024) at the end of 2023, held through one ETF per class.
 - **Growth per year**: the compound annual return, with contributions removed.
-- **Half-spread**: half the gap between the ask and the bid quoted when an order is placed.
+- **Half-spread**: half the gap between the ask and the bid quoted when a trade is placed.
 - **Implementation cost**: reference portfolio A's value relative to the portfolio's, with contributions removed, in basis points, positive when the portfolio's value is below reference portfolio A's. It is negative when the portfolio's value is above.
 - **Implementation effect**: reference portfolio A's return minus the portfolio's. It has the sign of the implementation cost.
 - **In-sample**: computed on the data on which a choice was made, here the returns from 1999 to 2025 on which the split is set.
 - **Index blend**: MSCI ACWI net total return and the Bloomberg Euro-Aggregate Treasury index, in euro, at the target weights, rebalanced at each month end to the target weights in force on that day, the portfolio's benchmark. The target weights are 70 and 30 per cent until rule 11 changes them, and a change enters the blend at the first month end after the cycle day it applies from.
-- **Ledger**: the private list of every contribution and every order. It is kept outside the repository.
+- **Ledger**: the private list of every contribution and every trade. It is kept outside the repository.
 - **LifeStrategy 60**: the short label in tables for LifeStrategy 60% Equity.
 - **LifeStrategy 80**: the short label in tables for LifeStrategy 80% Equity.
 - **Loading**: the coefficient of the ETF's return minus the risk-free rate on a factor's return.
@@ -49,7 +49,7 @@ The definition of every term the dashboard and the guide use in a sense of their
 - **Mag7**: the short label in tables for the Mag7 fund.
 - **Market effect**: a month's change in the portfolio's value that did not come from contributions, in per cent of the value at the start of the month.
 - **Maturity group**: the bonds of the bond sleeve with 1 to 5, 5 to 10 or over 10 years to maturity, each priced as a zero-coupon euro area government bond at 3, 7.5 or 20 years from the European Central Bank's yield curve.
-- **Mechanics simulation**: the rules applied to the allocation test's returns, with a starting amount of 100 and a top-up of 5 a month, for the counts of their orders.
+- **Mechanics simulation**: the rules applied to the allocation test's returns, with a starting amount of 100 and a top-up of 5 a month, for the counts of their trades.
 - **Minimum-variance portfolio**: the portfolio on the efficient frontier with the lowest estimated volatility.
 - **Money-weighted return**: the rate at which the contributions, each from its date, grow to the portfolio's value. The timing of the contributions therefore counts. It is cumulative in the first year and per year after it.
 - **Monthly note**: the note of 120 to 200 words, in `notes/YYYY-MM.md`, written by hand after each cycle day.
@@ -59,13 +59,13 @@ The definition of every term the dashboard and the guide use in a sense of their
 - **Ongoing costs**: what an ETF takes from its assets each year, as its key information document states them, inside its net asset value. They are its TER plus its transaction costs.
 - **Outer bound**: the worst fall of 40 per cent beyond which a portfolio is outside the mandate.
 - **Portfolio**: the two ETFs held under these rules, plus any contribution not yet invested.
-- **Produced by the rules**: a column of `outputs/orders.csv`. It reads yes for an order the rules produce on its cycle day, no for an order they do not produce, and starting amount for the two first purchases, which invested the starting amount at the target weights on 8 October 2026, a day no rule names.
+- **Produced by the rules**: a column of `outputs/orders.csv`. It reads yes for a trade the rules produce on its cycle day, no for a trade they do not produce, and starting amount for the two first purchases, which invested the starting amount at the target weights on 8 October 2026, a day no rule names.
 - **Rabobank Offensief**: the short label in tables for Rabobank's managed profile Offensief.
 - **Range chance alone produces**: plus or minus twice the tracking error against a comparator, times the square root of the years, around zero. It ignores compounding and treats the daily differences as independent. It is the difference between two series that chance alone produces over the same span. The tracking error in it is estimated from the same days.
 - **Realised tracking error against the benchmark**: the standard deviation of the monthly active returns, times the square root of 12.
 - **Realised volatility**: the standard deviation of the portfolio's last 12 monthly time-weighted returns, times the square root of 12, so a figure for a year.
 - **Rebalancing**: moving the weights back towards the target weights, through top-ups (rule 4) or through the band (rule 5).
-- **Record**: what the program computes from the ledger and the prices. It covers holdings, weights, orders and their costs, returns, the look-through and the reference portfolios.
+- **Record**: what the program computes from the ledger and the prices. It covers holdings, weights, trades and their costs, returns, the look-through and the reference portfolios.
 - **Reference A**: the short label in tables for reference portfolio A, the same rules without costs.
 - **Reference B**: the short label in tables for reference portfolio B, back to the target weights every cycle day.
 - **Reference portfolio**: a portfolio computed from the same contributions and prices as the portfolio, without costs. Reference portfolio A follows the same rules, and reference portfolio B goes back to the target weights on every cycle day.
@@ -76,16 +76,16 @@ The definition of every term the dashboard and the guide use in a sense of their
 - **Risk-free rate**: the one-month US Treasury bill return in French's files.
 - **Rolling correlation**: the correlation of two series of monthly returns over the 36 months to each month end.
 - **Rule 1**: the rule on the target weights: two sleeves, each in one ETF, at target weights of 70 and 30 per cent for equity and bonds, and no cash target.
-- **Rule 2**: the rule on contributions: a starting amount fixed before the first order, and a top-up of 5 per cent of it paid in by the 2nd of every month.
-- **Rule 3**: the rule on the cycle: it sets the cycle day, on which the weights are computed from the ledger and the orders the rules produce are placed.
+- **Rule 2**: the rule on contributions: a starting amount fixed before the first trade, and a top-up of 5 per cent of it paid in by the 2nd of every month.
+- **Rule 3**: the rule on the cycle: it sets the cycle day, on which the weights are computed from the ledger and the trades the rules produce are placed.
 - **Rule 4**: the rule that top-ups rebalance first: the top-up, with any cash not yet invested, buys the sleeve furthest below its target weight, up to that weight, and any remainder buys the other sleeve up to its target weight.
 - **Rule 5**: the rule on the band: when the equity weight is outside the band after the top-up, the portfolio is brought back to its target weights the same day, and inside the band nothing is sold.
-- **Rule 6**: the rule on the allowance of orders: at most five orders a month.
-- **Rule 7**: the rule on execution: orders on a trading day between 15:45 and 17:00 Amsterdam time, each recorded in the ledger with its date, time, ISIN, side, units, price, fee, currency and the bid and ask quoted when it was placed.
-- **Rule 8**: the rule of no discretion: no order outside the rules, so news adds no purchase, a fall in prices does not pause the cycle, and no ETF is changed.
+- **Rule 6**: the rule on the allowance of trades: at most five trades a month.
+- **Rule 7**: the rule on execution: trades on a trading day between 15:45 and 17:00 Amsterdam time, each recorded in the ledger with its date, time, ISIN, side, units, price, fee, currency and the bid and ask quoted when it was placed.
+- **Rule 8**: the rule of no discretion: no trade outside the rules, so news adds no purchase, a fall in prices does not pause the cycle, and no ETF is changed.
 - **Rule 9**: the rule on changing the rules: a dated amendment, which applies from the first cycle day at least 30 days after its commit is public.
 - **Rule 10**: the rule on sales: each sale is recorded on its day with the units sold, the proceeds, the cost basis and the realised gain or loss.
-- **Rule 11**: the rule that the target follows the allocation test: from the cycle day of 5 January 2027, two month ends in a row that give the same split, other than the target, move the target weights to that split, and the change itself places no order.
+- **Rule 11**: the rule that the target follows the allocation test: from the cycle day of 5 January 2027, two month ends in a row that give the same split, other than the target, move the target weights to that split, and the change itself places no trade.
 - **S&P 500**: the short label in tables for the S&P 500 fund.
 - **S&P 500 alternative**: the same contributions on the same days into one S&P 500 ETF at its net asset value in euro, in fractional units and without costs, starting with the starting amount at the net asset value of the day of the first purchase, as reference portfolio A starts. It stands for the rule "hold the S&P 500 and nothing else" with no costs, so that it is compared with reference portfolio A like for like, two rule sets on the same money.
 - **Savings**: the short label in tables for savings at the euro short-term rate.
@@ -94,7 +94,7 @@ The definition of every term the dashboard and the guide use in a sense of their
 - **Split**: a pair of target weights, written equity/bonds, e.g., 60/40.
 - **Split effect**: the difference in the share of equity in the invested part times the equity ETF's return in US dollars minus the bond ETF's return.
 - **Standard error**: the estimated standard deviation of an estimate.
-- **Starting amount**: the first contribution, fixed before the first order.
+- **Starting amount**: the first contribution, fixed before the first trade.
 - **Target weight**: the weight the rules aim for in a sleeve. Rule 1 sets 70 and 30 per cent for equity and bonds, rule 11 can change them, and the dashboard gives those in force.
 - **TER**: total expense ratio, the management and other operating costs an ETF takes from its assets each year, as a percentage of them.
 - **The same rules with the first-ranked funds**: the comparator that runs reference portfolio A's rules on the first fund of each sleeve in the rules' own ranking, whether or not the account offers it.
@@ -102,6 +102,7 @@ The definition of every term the dashboard and the guide use in a sense of their
 - **Top-up**: the fixed monthly contribution, 5 per cent of the starting amount.
 - **Tracking difference**: an ETF's return minus its index's return over a calendar year, in percentage points.
 - **Tracking error**: the standard deviation of the difference between the portfolio's return and a named reference's, as a figure for a year. The tracking error against a comparator is taken from daily differences, times the square root of 252.
+- **Trade**: a purchase or a sale of one ETF's shares on the account, also referred to as an order, the word the rules and the mandate use.
 - **Trading day**: a day on which Xetra, the Frankfurt exchange where both ETFs are listed in euro, is open.
 - **US stock market effect**: in the history pane, for the comparator that holds the US stock market in place of the deciding series' equity returns, its equity weight at the previous month end times the US market's return in US dollars less the deciding series' return in US dollars.
 - **Value at risk**: the loss over one month at 95 per cent at today's weights. It is given historical or normal. The historical figure is the sixth worst month of the 120-month window, a loss reached or exceeded in six months of the 120, and the normal figure comes from the normal distribution with the estimated volatility.

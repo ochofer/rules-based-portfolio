@@ -181,14 +181,14 @@ def test_the_record_has_one_date_and_names_what_came_after_it():
     assert site._colophon(now).endswith("Last build: 5 November 2026</p>")
     assert site._next_cycle_day(now) == "5 November 2026"
     orders = pd.DataFrame({"date": ["2026-10-08", "2026-10-08", "2026-11-05", "2026-11-05"]})
-    assert site._after_record(orders, now) == ("The two orders of 5 November 2026 came after the last net asset values, "
+    assert site._after_record(orders, now) == ("The two trades of 5 November 2026 came after the last net asset values, "
                                                "of 4 November 2026, and enter the record with the next ones.")
-    assert site._after_record(orders, now, counted=True) == ("The count includes the two orders of 5 November 2026, "
+    assert site._after_record(orders, now, counted=True) == ("The count includes the two trades of 5 November 2026, "
                                                              "placed after the last net asset values, of 4 November 2026.")
     top_up = dict(now, weights_as_of="2026-12-01", positions_as_of="2026-12-01", contributions_after="2026-12-02")
     assert site._after_record(orders, top_up) == ("The top-up of 2 December 2026 came after the last net asset values, "
                                                   "of 1 December 2026, and enters the record with the next ones.")
-    assert site._after_record(orders.iloc[:2], now) == "" and site._after_record(orders, now, counted=True).count("orders") == 1
+    assert site._after_record(orders.iloc[:2], now) == "" and site._after_record(orders, now, counted=True).count("trades") == 1
 
 
 def _ownership_text(against, now, invested=1.0):
@@ -210,9 +210,9 @@ def _ownership_text(against, now, invested=1.0):
 def test_the_cost_sentence_reads_each_order_against_its_own_day_and_names_the_later_ones():
     now = {"weights_as_of": "2026-11-04", "positions_as_of": "2026-11-04", "built": "2026-11-05", "contributions_after": ""}
     text = _ownership_text(["below", "below", ""], now)
-    assert "each of the two orders valued so far was executed below its day&#x27;s net asset value" in text or \
-        "each of the two orders valued so far was executed below its day's net asset value" in text
-    assert "The order of 5 November 2026 came after the last net asset values" in text
+    assert "each of the two trades valued so far was executed below its day&#x27;s net asset value" in text or \
+        "each of the two trades valued so far was executed below its day's net asset value" in text
+    assert "The trade of 5 November 2026 came after the last net asset values" in text
     assert "the net asset value is set at the close, so the gap can go either way" in text
     text = _ownership_text(["below", "above", ""], now)
     assert ("positive when the portfolio&#x27;s value is below reference portfolio A&#x27;s and negative when it is above."
@@ -261,7 +261,7 @@ def test_no_return_sits_in_the_key_figures_and_one_sentence_gives_it():
     # E5: the strip shows where the portfolio stands against its rules, and the returns follow in the sentence under it.
     page = _page()
     labels = re.findall(r'<p class="ch-kpi__label">(.*?)</p>', page)
-    assert labels == ["Equity weight", "Drift from target", "Drawdown now", "Orders this month"]
+    assert labels == ["Equity weight", "Drift from target", "Drawdown now", "Trades this month"]
     assert re.search(r'<p class="ch-returns">Since the first purchase: <b>[^<]+</b> time-weighted and <b>[^<]+</b> '
                      r"money-weighted, in euro, after costs", page)  # fmt: skip
     daily = pd.DataFrame({"date": ["2026-10-07", "2026-10-08", "2027-10-29"], "growth_portfolio": [100.0, 99.0, 110.0]})
@@ -277,7 +277,7 @@ def test_no_return_sits_in_the_key_figures_and_one_sentence_gives_it():
     assert "iShares MSCI ACWI UCITS ETF USD (Acc), target 70%" in page
     assert "Vanguard EUR Eurozone Government Bond UCITS ETF (EUR) Accumulating, target 30%" in page
     assert "a year at the sleeve weights, TER plus transaction costs (equity" in page
-    assert "Every figure is computed from the ledger, the private list of every contribution and order" in page
+    assert "Every figure is computed from the ledger, the private list of every contribution and trade" in page
     assert "with a target of 70 per cent" in page
     footer = page.split("<footer>", 1)[1]
     assert "They are time-weighted, except the money-weighted return of the Overview and the monthly table." in footer
