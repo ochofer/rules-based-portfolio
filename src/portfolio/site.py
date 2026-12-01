@@ -2589,8 +2589,8 @@ OTHER_PROJECTS = (
      "Replicates DeMiguel, Garlappi and Uppal (2009): 29 of the 30 Sharpe ratios tested are within 0.03 of the"
      " published values, and all 26 turnover figures of the portfolios that trade are within 25 per cent. It "
      "then asks the paper's question under an index mandate on Ken French's 49 US industries. Applying the "
-     "mandate's tilt without an optimiser realises 105.6 basis points a year of tracking error, 14.7 to 25.9 "
-     "more than the optimised portfolios with the same tilt, each difference statistically significant at the "
+     "mandate's industry tilt without an optimiser realises 105.6 basis points a year of tracking error, 14.7 to 25.9 "
+     "more than the optimised portfolios with the same industry tilt, each difference statistically significant at the "
      "5 per cent level after Holm's correction.",
      (("Page", "https://www.carlohofer.com/projects/optimal-vs-naive-diversification/"),
       ("dashboard", "https://www.carlohofer.com/optimal-vs-naive-diversification/dashboard/"),
