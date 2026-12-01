@@ -218,8 +218,49 @@ def test_the_holdings_file_is_tried_from_the_last_trading_day_to_the_day_before_
         return path
 
     monkeypatch.setattr(rule_11.prices, "fetch", fetch)
-    assert rule_11.holdings_at(pd.Period("2026-12", "M"), date(2027, 1, 20)) is None
+    assert rule_11.holdings_at(pd.Period("2026-12", "M"), date(2027, 1, 20), cache_dir=tmp_path) is None
     assert tried == ["2026-12-30", "2027-01-04"]  # Xetra closes on 31 December and 1 January, and 5 January is the cycle day
+
+
+PLACEHOLDER = 'Fund Holdings as of,"-"\n'
+
+
+def test_a_placeholder_stays_in_the_cache_and_counts_as_a_missing_file(monkeypatch, tmp_path):
+    # The build of 1 December 2026 finds the issuer's placeholder for 30 November and for 1 December. It deletes
+    # neither and gives no file. By 3 December the issuer serves the file of 30 November: a build without refresh
+    # downloads the placeholder again, as it would a missing file, and reads 30 November, the month's last trading day.
+    served = {"2026-11-30": PLACEHOLDER, "2026-12-01": PLACEHOLDER}
+    calls = []
+
+    def fetch(name, url, refresh, cache_dir):
+        # As prices.fetch: the cached file unless it is missing or refresh is set, else the served file over it.
+        day, path = name[-14:-4], tmp_path / name
+        calls.append((day, refresh))
+        if path.exists() and not refresh:
+            return path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(served.get(day, PLACEHOLDER), encoding="utf-8")
+        return path
+
+    monkeypatch.setattr(rule_11.prices, "fetch", fetch)
+    monkeypatch.setattr(rule_11.lookthrough, "parse_ishares_holdings",
+                        lambda path: (pd.DataFrame(), pd.Timestamp(path.name[-14:-4])))
+    month = pd.Period("2026-11", "M")
+    assert rule_11.holdings_at(month, date(2026, 12, 1), cache_dir=tmp_path) is None
+    assert calls == [("2026-11-30", False), ("2026-12-01", False)]
+    assert sorted(p.name for p in (tmp_path / "ishares").iterdir()) == [
+        "IE00B6R52259_holdings_2026-11-30.csv", "IE00B6R52259_holdings_2026-12-01.csv"]
+    served["2026-11-30"] = 'Fund Holdings as of,"Nov 30, 2026"\n'
+    calls.clear()
+    assert rule_11.holdings_at(month, date(2026, 12, 3), cache_dir=tmp_path)[1] == pd.Timestamp("2026-11-30")
+    assert calls == [("2026-11-30", True)]
+    # A published file is read from the cache with no download, and downloaded again only with refresh.
+    calls.clear()
+    assert rule_11.holdings_at(month, date(2026, 12, 3), cache_dir=tmp_path)[1] == pd.Timestamp("2026-11-30")
+    assert calls == [("2026-11-30", False)]
+    calls.clear()
+    assert rule_11.holdings_at(month, date(2026, 12, 3), refresh=True, cache_dir=tmp_path)[1] == pd.Timestamp("2026-11-30")
+    assert calls == [("2026-11-30", True)]
 
 
 def test_files_or_values_not_as_committed_or_a_country_not_placed_give_no_reading(monkeypatch):

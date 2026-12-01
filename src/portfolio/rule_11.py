@@ -99,19 +99,32 @@ def _words(day: date) -> str:
 # The record ---------------------------------------------------------------------------------------------------
 
 
+def _placeholder(path: Path) -> bool:
+    """Whether a holdings file is the issuer's placeholder for a day it has not published: its first line reads
+    Fund Holdings as of,"-"."""
+    path = Path(path)
+    if not path.exists():
+        return False
+    lines = path.read_text(encoding="utf-8-sig").splitlines()
+    return bool(lines) and '"-"' in lines[0]
+
+
 def holdings_at(month: pd.Period, today: date, refresh: bool = False, cache_dir: Path = config.CACHE_DIR):
     """The issuer's holdings file for a month end: the file dated the month's last trading day, or the first file
     dated after it and before the cycle day that follows the month end, where the issuer publishes none for that day.
-    Files dated after today are not tried. Returns its path and date, or None when no such file is served."""
+    Files dated after today are not tried. Returns its path and date, or None when no such file is served.
+
+    For a day it has not published, the issuer serves a placeholder. The placeholder stays in the cache and counts as
+    a missing file: a build downloads it again, with or without refresh, and a day whose download is still the
+    placeholder is passed over for the next trading day."""
     day, before = last_trading_day(month), cycle_day_after(month)
     while day < before and day <= today:
         name = f"ishares/IE00B6R52259_holdings_{day:%Y-%m-%d}.csv"
-        path = prices.fetch(name, HOLDINGS_AT.format(day=day), refresh, cache_dir=cache_dir)
-        first = Path(path).read_text(encoding="utf-8-sig").splitlines()[0]
-        if '"-"' not in first:
+        again = refresh or _placeholder(Path(cache_dir) / name)
+        path = prices.fetch(name, HOLDINGS_AT.format(day=day), again, cache_dir=cache_dir)
+        if not _placeholder(path):
             frame, as_of = lookthrough.parse_ishares_holdings(path)
             return path, as_of
-        Path(path).unlink()
         day += timedelta(days=1)
         while not trading_days.is_trading_day(day):
             day += timedelta(days=1)
