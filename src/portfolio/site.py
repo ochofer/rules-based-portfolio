@@ -2629,28 +2629,6 @@ OTHER_PROJECTS = (
       ("dashboard", "https://www.carlohofer.com/volatility-managed-portfolios/dashboard/"),
       ("note", "https://www.carlohofer.com/volatility-managed-portfolios/note/volatility-managed-portfolios_note_2026-11.pdf"),
       ("code", "https://github.com/ochofer/volatility-managed-portfolios"))),
-    ("Stock-level index tracking: a point-in-time benchmark, a long-only mandate, and its performance "
-     "attribution by sector.",
-     "Rebuilds the S&P 500 month by month from the list of members kept by the Center for Research in Security"
-     " Prices (CRSP), at a tracking error of 11.5 basis points a year from 1926 to 2024 against CRSP's own "
-     "return of the same list, and runs a long-only index-tracking mandate on it from 1999 to 2024, with its "
-     "active return attributed by sector. Under the four covariance estimators the mandate realises 78.9 to "
-     "83.6 basis points a year of tracking error, and each estimator forecasts less: the realised active "
-     "return is 48 to 85 per cent more volatile than forecast. Index changes require 11.4 per cent of the "
-     "turnover under the Ledoit-Wolf estimator.",
-     (("Page", "https://www.carlohofer.com/projects/stock-level-tracking/"),
-      ("dashboard", "https://www.carlohofer.com/stock-level-tracking/dashboard/"),
-      ("note", "https://www.carlohofer.com/stock-level-tracking/note/stock-level-tracking_note_2026-11.pdf"),
-      ("code", "https://github.com/ochofer/stock-level-tracking"))),
-    ("Return prediction: machine learning on the S&P 500's members, corrected for overfitting.",
-     "Forecasts of each S&P 500 member's return over the next month from twelve characteristics built from "
-     "CRSP and Compustat, by six models from least squares to a neural network, out of sample from 2006 to "
-     "2024. The study follows the method of Gu, Kelly and Xiu (2020), reduced to the index's members, and "
-     "corrects the highest Sharpe ratio among the portfolios built from these forecasts for overfitting, that "
-     "is, for having tried many versions and kept the one with the highest. In build: its findings are stated "
-     "when the study is complete.",
-     (("Page", "https://www.carlohofer.com/projects/ml-return-prediction-backtest-overfitting/"),
-      ("code", "https://github.com/ochofer/ml-return-prediction-backtest-overfitting"))),
 )
 
 
