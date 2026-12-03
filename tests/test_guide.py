@@ -123,6 +123,6 @@ def test_the_dashboard_and_the_readme_link_to_the_guide():
     assert '<a href="guide/guide.pdf">Guide to the dashboard (PDF)</a>' in page
     assert "](guide/guide.pdf)" in (config.ROOT / "README.md").read_text(encoding="utf-8")
     menu = re.search(r'<div class="ch-menu"[^>]*>(.*?)</div>', (GUIDE / guide.PAGE).read_text(encoding="utf-8")).group(1)
-    assert re.findall(r">([^<]+)</a>", menu) == ["Investment research", "Portfolio", "Publications", "Academic CV"]
+    assert re.findall(r">([^<]+)</a>", menu) == ["Investment research", "Portfolio", "Publications", "Academic research"]
     edition = re.search(r"Edition of (\d{1,2} [A-Z][a-z]+ \d{4})", (GUIDE / guide.PAGE).read_text(encoding="utf-8"))
     assert edition and pd.Timestamp(edition.group(1)) <= pd.Timestamp.today()

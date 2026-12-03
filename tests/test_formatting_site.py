@@ -232,7 +232,7 @@ def test_the_page_opens_with_the_site_menu_the_hero_and_five_views():
     # Appendices B and E of the house standard: the menu as renamed on 6 November 2026, the navy hero, five views.
     page = _page()
     menu = re.search(r'<div class="ch-menu"[^>]*>(.*?)</div>', page).group(1)
-    assert re.findall(r">([^<]+)</a>", menu) == ["Investment research", "Portfolio", "Publications", "Academic CV"]
+    assert re.findall(r">([^<]+)</a>", menu) == ["Investment research", "Portfolio", "Publications", "Academic research"]
     assert "All projects" not in page and ">Projects<" not in page
     hero = re.search(r'<header class="ch-hero">(.*?)</header>', page, flags=re.S).group(1)
     assert f'<a href="{site.PROJECT_PAGE_URL}">&larr; Rules-based portfolio</a>' in hero
