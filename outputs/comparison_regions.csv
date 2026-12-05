@@ -1,41 +1,53 @@
 as_of,comparator,snapshot,region,weight
-2026-11-30,first_ranked,2026-11-30,Emerging markets,0.1117683299
-2026-11-30,first_ranked,2026-11-30,Europe and Middle East,0.1386210175
-2026-11-30,first_ranked,2026-11-30,North America,0.678169329
-2026-11-30,first_ranked,2026-11-30,Pacific,0.0714413236
-2026-11-30,held,2026-11-27,Emerging markets,0.1091561105
-2026-11-30,held,2026-11-27,Europe and Middle East,0.1405594566
-2026-11-30,held,2026-11-27,North America,0.6789670114
-2026-11-30,held,2026-11-27,Pacific,0.0713174215
-2026-11-30,lifestrategy_60,2026-09-30,Emerging markets,0.1049116532
-2026-11-30,lifestrategy_60,2026-09-30,Europe and Middle East,0.1402759528
-2026-11-30,lifestrategy_60,2026-09-30,North America,0.6700537354
-2026-11-30,lifestrategy_60,2026-09-30,Pacific,0.0847586586
-2026-11-30,lifestrategy_60,2026-10-31,Emerging markets,0.1009254926
-2026-11-30,lifestrategy_60,2026-10-31,Europe and Middle East,0.139475615
-2026-11-30,lifestrategy_60,2026-10-31,North America,0.6769025295
-2026-11-30,lifestrategy_60,2026-10-31,Pacific,0.082696363
-2026-11-30,lifestrategy_80,2026-09-30,Emerging markets,0.102573647
-2026-11-30,lifestrategy_80,2026-09-30,Europe and Middle East,0.1391365821
-2026-11-30,lifestrategy_80,2026-09-30,North America,0.6671387998
-2026-11-30,lifestrategy_80,2026-09-30,Pacific,0.0911509711
-2026-11-30,lifestrategy_80,2026-10-31,Emerging markets,0.0989320164
-2026-11-30,lifestrategy_80,2026-10-31,Europe and Middle East,0.1391033704
-2026-11-30,lifestrategy_80,2026-10-31,North America,0.6714757021
-2026-11-30,lifestrategy_80,2026-10-31,Pacific,0.0904889111
-2026-11-30,mag7,2026-11-10,Emerging markets,0
-2026-11-30,mag7,2026-11-10,Europe and Middle East,0
-2026-11-30,mag7,2026-11-10,North America,1
-2026-11-30,mag7,2026-11-10,Pacific,0
-2026-11-30,msci_world,2026-11-30,Emerging markets,0
-2026-11-30,msci_world,2026-11-30,Europe and Middle East,0.1563465103
-2026-11-30,msci_world,2026-11-30,North America,0.7629345592
-2026-11-30,msci_world,2026-11-30,Pacific,0.0807189305
-2026-11-30,nasdaq100,2026-11-10,Emerging markets,0
-2026-11-30,nasdaq100,2026-11-10,Europe and Middle East,0
-2026-11-30,nasdaq100,2026-11-10,North America,1
-2026-11-30,nasdaq100,2026-11-10,Pacific,0
-2026-11-30,sp500,2026-11-10,Emerging markets,0
-2026-11-30,sp500,2026-11-10,Europe and Middle East,0
-2026-11-30,sp500,2026-11-10,North America,1
-2026-11-30,sp500,2026-11-10,Pacific,0
+2026-12-03,first_ranked,2026-11-30,Emerging markets,0.1117683299
+2026-12-03,first_ranked,2026-11-30,Europe and Middle East,0.1386210175
+2026-12-03,first_ranked,2026-11-30,North America,0.678169329
+2026-12-03,first_ranked,2026-11-30,Pacific,0.0714413236
+2026-12-03,first_ranked,2026-12-03,Emerging markets,0.1115932512
+2026-12-03,first_ranked,2026-12-03,Europe and Middle East,0.139139009
+2026-12-03,first_ranked,2026-12-03,North America,0.6771007896
+2026-12-03,first_ranked,2026-12-03,Pacific,0.0721669502
+2026-12-03,held,2026-11-27,Emerging markets,0.1091561105
+2026-12-03,held,2026-11-27,Europe and Middle East,0.1405594566
+2026-12-03,held,2026-11-27,North America,0.6789670114
+2026-12-03,held,2026-11-27,Pacific,0.0713174215
+2026-12-03,held,2026-12-03,Emerging markets,0.1115671216
+2026-12-03,held,2026-12-03,Europe and Middle East,0.1395672997
+2026-12-03,held,2026-12-03,North America,0.6767404161
+2026-12-03,held,2026-12-03,Pacific,0.0721251625
+2026-12-03,lifestrategy_60,2026-09-30,Emerging markets,0.1049116532
+2026-12-03,lifestrategy_60,2026-09-30,Europe and Middle East,0.1402759528
+2026-12-03,lifestrategy_60,2026-09-30,North America,0.6700537354
+2026-12-03,lifestrategy_60,2026-09-30,Pacific,0.0847586586
+2026-12-03,lifestrategy_60,2026-10-31,Emerging markets,0.1017020577
+2026-12-03,lifestrategy_60,2026-10-31,Europe and Middle East,0.1391130093
+2026-12-03,lifestrategy_60,2026-10-31,North America,0.6759547665
+2026-12-03,lifestrategy_60,2026-10-31,Pacific,0.0832301665
+2026-12-03,lifestrategy_80,2026-09-30,Emerging markets,0.102573647
+2026-12-03,lifestrategy_80,2026-09-30,Europe and Middle East,0.1391365821
+2026-12-03,lifestrategy_80,2026-09-30,North America,0.6671387998
+2026-12-03,lifestrategy_80,2026-09-30,Pacific,0.0911509711
+2026-12-03,lifestrategy_80,2026-10-31,Emerging markets,0.0995098121
+2026-12-03,lifestrategy_80,2026-10-31,Europe and Middle East,0.1388334095
+2026-12-03,lifestrategy_80,2026-10-31,North America,0.6707696301
+2026-12-03,lifestrategy_80,2026-10-31,Pacific,0.0908871483
+2026-12-03,mag7,2026-11-10,Emerging markets,0
+2026-12-03,mag7,2026-11-10,Europe and Middle East,0
+2026-12-03,mag7,2026-11-10,North America,1
+2026-12-03,mag7,2026-11-10,Pacific,0
+2026-12-03,msci_world,2026-11-30,Emerging markets,0
+2026-12-03,msci_world,2026-11-30,Europe and Middle East,0.1563465103
+2026-12-03,msci_world,2026-11-30,North America,0.7629345592
+2026-12-03,msci_world,2026-11-30,Pacific,0.0807189305
+2026-12-03,msci_world,2026-12-03,Emerging markets,0
+2026-12-03,msci_world,2026-12-03,Europe and Middle East,0.1562128809
+2026-12-03,msci_world,2026-12-03,North America,0.7622186234
+2026-12-03,msci_world,2026-12-03,Pacific,0.0815684957
+2026-12-03,nasdaq100,2026-11-10,Emerging markets,0
+2026-12-03,nasdaq100,2026-11-10,Europe and Middle East,0
+2026-12-03,nasdaq100,2026-11-10,North America,1
+2026-12-03,nasdaq100,2026-11-10,Pacific,0
+2026-12-03,sp500,2026-11-10,Emerging markets,0
+2026-12-03,sp500,2026-11-10,Europe and Middle East,0
+2026-12-03,sp500,2026-11-10,North America,1
+2026-12-03,sp500,2026-11-10,Pacific,0

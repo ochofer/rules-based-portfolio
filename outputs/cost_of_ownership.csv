@@ -1,4 +1,4 @@
 as_of,sleeve,fund,isin,weight,management_fees,transaction_costs,ongoing_costs,document_date
-2026-11-30,equity,iShares MSCI ACWI UCITS ETF USD (Acc),IE00B6R52259,0.6972938903,0.002,0.0001,0.0021,2026-09-03
-2026-11-30,bonds,Vanguard EUR Eurozone Government Bond UCITS ETF (EUR) Accumulating,IE00BH04GL39,0.3027041857,0.0007,0,0.0007,2026-09-29
-2026-11-30,portfolio,Weighted by the sleeve weights,,0.9999980761,0.0016064807,6.97294e-05,0.0016762101,
+2026-12-03,equity,iShares MSCI ACWI UCITS ETF USD (Acc),IE00B6R52259,0.6691403222,0.002,0.0001,0.0021,2026-09-03
+2026-12-03,bonds,Vanguard EUR Eurozone Government Bond UCITS ETF (EUR) Accumulating,IE00BH04GL39,0.2854896133,0.0007,0,0.0007,2026-09-29
+2026-12-03,portfolio,Weighted by the sleeve weights,,0.9546299355,0.0015381234,6.6914e-05,0.0016050374,
