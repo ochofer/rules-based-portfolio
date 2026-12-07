@@ -1,3 +1,5 @@
 as_of,date,rule,what_happened,consequence
-2026-12-03,2026-10-08,7,The first purchase of the equity ETF was placed outside 15:45 to 17:00 Amsterdam time.,"Kept in the record as placed. No rule names the day on which the starting amount is invested, and it was invested on 8 October 2026, which is not a cycle day."
-2026-12-03,2026-10-08,7,The first purchase of the bond ETF was placed outside 15:45 to 17:00 Amsterdam time.,"Kept in the record as placed. No rule names the day on which the starting amount is invested, and it was invested on 8 October 2026, which is not a cycle day."
+2026-12-04,2026-10-08,7,The first purchase of the equity ETF was placed outside 15:45 to 17:00 Amsterdam time.,"Kept in the record as placed. No rule names the day on which the starting amount is invested, and it was invested on 8 October 2026, which is not a cycle day."
+2026-12-04,2026-10-08,7,The first purchase of the bond ETF was placed outside 15:45 to 17:00 Amsterdam time.,"Kept in the record as placed. No rule names the day on which the starting amount is invested, and it was invested on 8 October 2026, which is not a cycle day."
+2026-12-04,2026-12-07,3,A purchase of the bond ETF that the rules called for on this cycle day was not placed.,The next cycle day applies the rules to the weights as they stand.
+2026-12-04,2026-12-07,3,A purchase of the equity ETF that the rules called for on this cycle day was not placed.,The next cycle day applies the rules to the weights as they stand.
