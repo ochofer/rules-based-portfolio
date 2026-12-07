@@ -284,6 +284,32 @@ def test_no_return_sits_in_the_key_figures_and_one_sentence_gives_it():
     assert "Past performance is no guide to future returns." in footer
 
 
+# A dated file's path keeps its date: a monthly note or a cycle report (notes/ or cycles/, YYYY-MM, .md) and a dated
+# note (notes/dated/, YYYY-MM-DD, .md). Only the path is exempt; any other date a reader sees is written in words.
+_DATED_PATH = re.compile(r"\b(?:notes|cycles)/\d{4}-\d{2}\.md|\bnotes/dated/\d{4}-\d{2}-\d{2}\.md")
+_NUMERIC_DATE = re.compile(r"\b\d{4}-\d{2}\b")
+
+
+def _numeric_dates(text: str) -> list:
+    """The dates in numbers left in a text once the dated paths are removed."""
+    return _NUMERIC_DATE.findall(_DATED_PATH.sub(" ", text))
+
+
+def test_a_dated_note_is_exempt_by_its_path_alone():
+    import html
+
+    def seen(snippet):
+        return _numeric_dates(html.unescape(re.sub(r"<[^>]+>", " ", snippet)))
+
+    link = '<p>The note: <a href="notes/dated/2026-12-07.md">notes/dated/2026-12-07.md</a>.</p>'
+    assert seen(link) == []
+    assert seen("<p>The note: notes/2026-11.md and cycles/2026-12.md.</p>") == []
+    assert seen("<p>The account moved on 2026-12-07.</p>")
+    assert seen(link + "<p>The account moved on 2026-12-07.</p>")
+    for outside in ("notes/2026-12-07.md", "notes/dated/2026-12-07.txt", "cycles/dated/2026-12-07.md", "dated/2026-12-07.md"):
+        assert seen(f"<p>{outside}</p>"), outside
+
+
 def test_every_date_a_reader_sees_is_in_words():
     # E7: a note's line of figures and a cycle report, which the Log quotes word for word, keep their own. The rules'
     # amendments table writes its dates as the page does, and rules/RULES.md keeps its own form.
@@ -296,8 +322,8 @@ def test_every_date_a_reader_sees_is_in_words():
     visible = re.sub(r"<script.*?</script>|<style.*?</style>|<head>.*?</head>", " ", page, flags=re.S)
     for fixed in (r'<p class="figures">.*?</p>', r'<div class="reportbody">.*?</div><p class="label">'):
         visible = re.sub(fixed, " ", visible, flags=re.S)
-    text = re.sub(r"\b(notes|cycles)/\d{4}-\d{2}\.md", " ", html.unescape(re.sub(r"<[^>]+>", " ", visible)))
-    assert not re.search(r"\b\d{4}-\d{2}\b", text), re.findall(r".{0,40}\b\d{4}-\d{2}\b.{0,20}", text)
+    text = _DATED_PATH.sub(" ", html.unescape(re.sub(r"<[^>]+>", " ", visible)))
+    assert not _numeric_dates(text), re.findall(r".{0,40}\b\d{4}-\d{2}\b.{0,20}", text)
     shown = json.dumps([[t.get("customdata"), t.get("text"), t.get("name")] for c in data["charts"] for t in c["traces"]])
     assert not re.search(r"\b\d{4}-\d{2}\b", shown)
     formats = re.findall(r'"(?:tick|hover)format":"([^"]+)"', json.dumps(data["charts"], separators=(",", ":")))
