@@ -73,6 +73,8 @@ Executed prices, fees and units come from the broker's statements, which are als
 | `outputs/allocation_record.csv` | The allocation test run again at each month end from 30 November 2026, each row written once before the rules are applied on the next cycle day. Rule 11 is applied to these readings |
 | `outputs/allocation_targets.csv` | One row for each cycle day from 5 January 2027, kept as first written: the two month ends rule 11 uses, their readings, the target weights before and after, and the band in force |
 | `cycles/`, `notes/` | The cycle report of each cycle day and the monthly note |
+| `notes/dated/` | The dated notes, each written and committed before a step the rules do not provide for, such as a change of account |
+| `outputs/change_of_account.csv` | For each change of account, per ETF and in all, the difference between the units sold and the units bought again with the proceeds of the sale, valued at the net asset values of the purchase day, as a share of the portfolio's value |
 | `quarterly/` | The quarterly reports, each built once from the commit it names and never rebuilt, with its PDF |
 | `method/` | The fixed tables the program applies, e.g., MSCI's regions, the ETF selection, the funds of the comparisons with the date each was fixed, and the controls |
 | `guide/` | The guide to the dashboard: its text, the page built from it and its PDF |

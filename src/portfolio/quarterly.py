@@ -48,7 +48,7 @@ PROJECT_URL = "https://www.carlohofer.com/projects/rules-based-portfolio/"
 SITE_URL = "https://www.carlohofer.com/"
 FAVICON_URL = SITE_URL + "images/favicon.svg"
 MENU = (("Investment research", SITE_URL + "projects/"), ("Portfolio", PROJECT_URL), ("Publications", SITE_URL + "publications/"),
-        ("Academic research", SITE_URL + "academic-research/"))  # the site's menu (V5 of the house standard), as renamed on 6 November 2026
+        ("Academic research", SITE_URL + "academic-research/"))  # the site's menu (V5 of the house standard), as renamed on 3 December 2026
 
 
 def site_menu() -> str:

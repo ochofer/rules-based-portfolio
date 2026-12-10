@@ -63,6 +63,16 @@ CYCLE_DAY_OF_MONTH = 5
 
 # Rule 6: orders a month that the account's plan carries without commission.
 ORDERS_PER_MONTH = 5
+# A sale or a purchase that moves the portfolio to a new account with the same broker. The rules do not call for it,
+# and each one is a departure in the register under rule 8. Rule 6 counts it, and it never takes the place of a trade
+# the rules call for.
+MOVE = "move"
+MOVE_LABEL = "change of account"  # its rule as outputs/orders.csv gives it
+# A purchase on the new account that also invests cash a cycle day left uninvested, as the dated note of the move
+# fixes it. Its parts give the units bought with the sale's proceeds (move) and with that cash (4).
+MOVE_WITH_CASH = "move+4"
+MOVE_WITH_CASH_LABEL = "change of account and rule 4"
+MOVES = (MOVE, MOVE_WITH_CASH)
 
 # Rule 7: the window for orders, Amsterdam time.
 TIMEZONE = "Europe/Amsterdam"

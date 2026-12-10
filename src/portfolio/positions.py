@@ -36,7 +36,11 @@ def build(ledger: Ledger, end: date) -> pd.DataFrame:
     return frame
 
 
-def orders_in_month(ledger: Ledger, year: int, month: int) -> int:
-    """Orders placed in a calendar month, the count rule 6 limits to five."""
+def orders_in_month(ledger: Ledger, year: int, month: int, moves: bool = True) -> int:
+    """Orders placed in a calendar month, the count rule 6 limits to five. With moves=False, the trades of a change
+    of account are left out: they never take the place of a trade the rules call for."""
     moments = ledger.orders["moment"]
-    return int(((moments.dt.year == year) & (moments.dt.month == month)).sum())
+    same = (moments.dt.year == year) & (moments.dt.month == month)
+    if not moves:
+        same &= ~ledger.orders["rule"].isin(config.MOVES)
+    return int(same.sum())

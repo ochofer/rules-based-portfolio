@@ -516,7 +516,11 @@ The Terms part lists every term the dashboard uses in a sense of its own, with i
 
 ### ⟦#log⟧ Log
 
-The Log keeps the written record of each quarter and month in five sections, newest first: the quarterly reports, the monthly notes, the cycle reports, the departures register and the monthly table.
+The Log keeps the written record of each quarter and month in six sections, newest first: the dated notes, the quarterly reports, the monthly notes, the cycle reports, the departures register and the monthly table.
+
+### ⟦#log-dated⟧ Dated notes
+
+A dated note fixes a step the rules do not provide for, such as a change of account, and I write and commit it before the step is taken. It gives the day of each trade it calls for, and each of those trades is a departure in the departures register.
 
 ### ⟦#log-quarterly⟧ Quarterly reports
 

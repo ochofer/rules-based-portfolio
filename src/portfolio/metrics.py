@@ -212,7 +212,8 @@ def orders(ledger: Ledger, navs_eur: pd.DataFrame = None) -> pd.DataFrame:
         if o.parts:
             split = dict(p.split(":") for p in o.parts.split("|"))
             total = sum(float(v) for v in split.values())
-            parts = ", ".join(f"rule {k}: {float(v) / total:.4f}" for k, v in split.items())
+            parts = ", ".join(f"{config.MOVE_LABEL if k == config.MOVE else 'rule ' + k}: {float(v) / total:.4f}"
+                              for k, v in split.items())  # fmt: skip
         if o.rule == "start":
             # No rule names the day of the first purchases, so they carry a value of their own: the starting amount
             # invested once at the target weights (the reading of rule 2 of 19 November 2026).
@@ -220,6 +221,8 @@ def orders(ledger: Ledger, navs_eur: pd.DataFrame = None) -> pd.DataFrame:
             produced = STARTING_AMOUNT if abs(gross - config.TARGET[o.sleeve] * start) <= 1.0 else "no"
         elif o.rule in ("4", "5", "4+5") and navs_eur is not None:
             produced = _produced_on_cycle_day(ledger, navs_eur, o, plans)
+        elif o.rule in config.MOVES:
+            produced = "no"
         else:
             produced = ""
         day = o.moment.date()
@@ -233,7 +236,7 @@ def orders(ledger: Ledger, navs_eur: pd.DataFrame = None) -> pd.DataFrame:
                 "date": pd.Timestamp(day),
                 "sleeve": o.sleeve,
                 "side": o.side,
-                "rule": o.rule,
+                "rule": {config.MOVE: config.MOVE_LABEL, config.MOVE_WITH_CASH: config.MOVE_WITH_CASH_LABEL}.get(o.rule, o.rule),
                 "parts": parts,
                 "produced_by_rules": produced,
                 "inside_rule_7_window": "yes" if start_w <= o.moment.time() <= end_w else "no",
@@ -266,6 +269,20 @@ def compliance(ledger: Ledger, navs_eur: pd.DataFrame, today: date) -> tuple:
     events, issues = [], []
     placed = orders(ledger)
     for o in placed.itertuples():
+        if o.rule == config.MOVE_LABEL:
+            issues.append({"date": o.date, "sleeve": o.sleeve, "side": o.side,
+                           "issue": MOVE_SALE if o.side == "sell" else MOVE_PURCHASE})  # fmt: skip
+        elif o.rule == config.MOVE_WITH_CASH_LABEL:
+            issues.append({"date": o.date, "sleeve": o.sleeve, "side": o.side, "issue": MOVE_PURCHASE_WITH_CASH})
+            issues.append({"date": o.date, "sleeve": o.sleeve, "side": o.side, "issue": LATE_CASH})
+    # Rule 6 counts every trade of a calendar month, those of a change of account included.
+    if len(placed):
+        month = placed["date"].dt.to_period("M")
+        for i in range(len(placed)):
+            if int((month.iloc[: i + 1] == month.iloc[i]).sum()) > config.ORDERS_PER_MONTH:
+                r = placed.iloc[i]
+                issues.append({"date": r["date"], "sleeve": r["sleeve"], "side": r["side"], "issue": BEYOND_FIVE})
+    for o in placed.itertuples():
         if o.inside_rule_7_window == "no":
             issues.append(
                 {"date": o.date, "sleeve": o.sleeve, "side": o.side, "issue": "outside the rule 7 window"}
@@ -282,11 +299,12 @@ def compliance(ledger: Ledger, navs_eur: pd.DataFrame, today: date) -> tuple:
         state = _state_before(ledger, day)
         unit_value = navs_eur.loc[:last_close].iloc[-1]
         values = {s: state["units"][s] * unit_value[s] for s in (E, B)}
-        used = int((placed["date"].dt.to_period("M") == pd.Period(day, "M")).sum() if len(placed) else 0)
-        used -= int(((placed["date"] == pd.Timestamp(day))).sum() if len(placed) else 0)
+        ruled = placed[~placed["rule"].isin([config.MOVE_LABEL, config.MOVE_WITH_CASH_LABEL])] if len(placed) else placed
+        used = int((ruled["date"].dt.to_period("M") == pd.Period(day, "M")).sum() if len(ruled) else 0)
+        used -= int(((ruled["date"] == pd.Timestamp(day))).sum() if len(ruled) else 0)
         plan = rules_engine.plan(values[E], values[B], state["cash"], orders_used_this_month=used,
                                  target=rule_11.target_on(day), band=rule_11.band_on(day))  # fmt: skip
-        on_day = placed[placed["date"] == pd.Timestamp(day)] if len(placed) else placed
+        on_day = ruled[ruled["date"] == pd.Timestamp(day)] if len(ruled) else ruled
         done = {(o.sleeve, o.side) for o in on_day.itertuples()}
         wanted = {(o.sleeve, o.side) for o in plan.orders}
         for sleeve, side in sorted(wanted - done):
@@ -457,7 +475,41 @@ def quarters(ledger: Ledger, table: pd.DataFrame, values: pd.DataFrame, placed: 
 
 # The departures register: each departure from the rules, one row, with the rule, what happened and what
 # follows. The record keeps every order as it was placed, so the consequence never corrects an order.
+MOVE_SALE = "sold to move the portfolio to a new account"
+MOVE_PURCHASE = "bought again on the new account"
+MOVE_PURCHASE_WITH_CASH = "bought again on the new account with cash left by a cycle day"
+LATE_CASH = "invested cash left by an earlier cycle day"
+BEYOND_FIVE = "beyond five trades in the month"
+
 _DEPARTURE = {
+    MOVE_SALE: (
+        "8",
+        "{what}. Sold to move the portfolio to a new account with the same broker, because the account that held it "
+        "had to close. The rules do not call for it",
+        "Kept in the record. The proceeds are the portfolio's cash until the purchase on the new account",
+    ),
+    MOVE_PURCHASE: (
+        "8",
+        "{what}. Bought again on the new account with the proceeds of its sale",
+        "Kept in the record",
+    ),
+    MOVE_PURCHASE_WITH_CASH: (
+        "8",
+        "{what}. Bought again on the new account with the proceeds of its sale and its share of the cash not invested "
+        "on {cycle}",
+        "Kept in the record",
+    ),
+    LATE_CASH: (
+        "3",
+        "{what} invested its share of the cash not invested on {cycle}, after that cycle day",
+        "Kept in the record as placed",
+    ),
+    BEYOND_FIVE: (
+        "6",
+        "{what} took the month's trades beyond the allowance of five",
+        "Kept in the record. The trades of the change of account are counted, and they took the place of no trade "
+        "the rules call for",
+    ),
     "outside the rule 7 window": (
         "7",
         "{what} was placed outside 15:45 to 17:00 Amsterdam time",
@@ -486,8 +538,9 @@ _DEPARTURE = {
 }
 
 
-def departures(issues: pd.DataFrame, placed: pd.DataFrame) -> pd.DataFrame:
-    """The departures register from the compliance rows: date, rule, what happened and the consequence."""
+def departures(issues: pd.DataFrame, placed: pd.DataFrame, moves: pd.DataFrame = None) -> pd.DataFrame:
+    """The departures register from the compliance rows: date, rule, what happened and the consequence. moves is
+    the table of move_costs(), whose difference in units each purchase on the new account gives."""
     rows = []
     kinds = issues.groupby(["date", "sleeve", "side"])["issue"].apply(set).to_dict() if len(issues) else {}
     for r in issues.itertuples():
@@ -507,14 +560,85 @@ def departures(issues: pd.DataFrame, placed: pd.DataFrame) -> pd.DataFrame:
             cycle = trading_days.cycle_day(day.year, day.month) == day
             consequence += (". No rule names the day on which the starting amount is invested, and it was invested "
                             f"on {day.day} {day:%B %Y}, " + ("a cycle day" if cycle else "which is not a cycle day"))
+        elif r.issue in (MOVE_PURCHASE, MOVE_PURCHASE_WITH_CASH):
+            consequence += ". " + move_cost_sentence(moves, r.date, r.sleeve)
         elif r.issue in ("outside the rule 7 window", "on a day Xetra is closed"):
             alone = kinds.get((r.date, r.sleeve, r.side), set()) <= {r.issue}
             produced = len(on_day) and (on_day["produced_by_rules"] == "yes").all()
             if alone and produced:
                 consequence += ". The order is the one the rules call for, and only its time departed"
-        rows.append({"date": r.date, "rule": rule, "what_happened": happened.format(what=what) + ".",
+        cycle = _last_cycle_day_before(pd.Timestamp(r.date).date())
+        rows.append({"date": r.date, "rule": rule, "what_happened": happened.format(
+                         what=what, cycle=f"{cycle.day} {cycle:%B %Y}") + ".",
                      "consequence": consequence + "."})  # fmt: skip
     return pd.DataFrame(rows, columns=["date", "rule", "what_happened", "consequence"])
+
+
+def _last_cycle_day_before(day: date) -> date:
+    """The last cycle day before day: this month's, or last month's when this month's is not yet past."""
+    cycle = trading_days.cycle_day(day.year, day.month)
+    if cycle >= day:
+        last = (pd.Timestamp(day).replace(day=1) - pd.Timedelta(days=1)).date()
+        cycle = trading_days.cycle_day(last.year, last.month)
+    return cycle
+
+
+def _units_from_proceeds(o) -> float:
+    """The units a purchase on the new account bought with the sale's proceeds: all of them, or the move part."""
+    if o.rule == config.MOVE_WITH_CASH:
+        split = {k: float(v) for k, v in (p.split(":") for p in str(o.parts).split("|"))}
+        return split[config.MOVE]
+    return float(o.units)
+
+
+MOVE_COLUMNS = ["sale_date", "purchase_date", "sleeve", "cost_bps", "total_bps", "nav_date"]
+
+
+def move_costs(ledger: Ledger, navs_eur: pd.DataFrame, values: pd.DataFrame) -> pd.DataFrame:
+    """For each change of account, per ETF and in all: the difference between the units sold and the units bought again
+    with the proceeds of the sale, valued at the net asset values of the purchase day, as a share of the portfolio's
+    value at the close of that day, in basis points. A purchase that also invests cash left by a cycle day counts
+    only its part bought with the proceeds. A positive figure means fewer units came back than went out. It is part of the implementation
+    cost, which also counts the days in cash. Empty figures until the net asset values of the purchase day are
+    published."""
+    moves = ledger.orders[ledger.orders["rule"].isin(config.MOVES)]
+    rows = []
+    for sleeve in (E, B):
+        own = moves[moves["sleeve"] == sleeve]
+        sales, buys = own[own["side"] == "sell"], own[own["side"] == "buy"]
+        for buy in buys.itertuples():
+            before = sales[sales["moment"] < buy.moment]
+            if not len(before):
+                continue
+            day = pd.Timestamp(buy.moment.date())
+            sold = -float(before["units"].sum())
+            cost = np.nan
+            if day in navs_eur.index and day in values.index:
+                bought = _units_from_proceeds(buy)
+                cost = (sold - bought) * float(navs_eur.loc[day, sleeve]) / float(values.loc[day, "value_eur"]) * 1e4
+            rows.append({"sale_date": pd.Timestamp(before["moment"].max().date()), "purchase_date": day,
+                         "sleeve": sleeve, "cost_bps": cost, "nav_date": day if not np.isnan(cost) else pd.NaT})  # fmt: skip
+    frame = pd.DataFrame(rows, columns=[c for c in MOVE_COLUMNS if c != "total_bps"])
+    if len(frame):
+        frame["total_bps"] = frame.groupby("purchase_date")["cost_bps"].transform(lambda s: s.sum(min_count=len(s)))
+    else:
+        frame["total_bps"] = pd.Series(dtype=float)
+    return frame[MOVE_COLUMNS]
+
+
+def move_cost_sentence(moves: pd.DataFrame, day, sleeve: str) -> str:
+    """The purchase row's sentence: the difference between the units sold and the units bought again with the
+    proceeds of the sale."""
+    when = pd.Timestamp(day)
+    row = moves[(moves["purchase_date"] == when) & (moves["sleeve"] == sleeve)] if moves is not None and len(moves) else []
+    if not len(row) or pd.isna(row["cost_bps"].iloc[0]):
+        return ("The difference between the units sold and the units bought again with the proceeds of the sale is "
+                f"given here once the net asset values of {when.day} {when:%B %Y} are published")  # fmt: skip
+    from . import formatting as fmt
+
+    return (f"The difference between the units sold and the units bought again with the proceeds of the sale, valued "
+            f"at the net asset values of {when.day} {when:%B %Y}, is "
+            f"{fmt.bps(float(row['cost_bps'].iloc[0]), signed=False)} of the portfolio's value")  # fmt: skip
 
 
 def sleeve_correlation(navs_eur: pd.DataFrame, months: int = 36) -> pd.DataFrame:

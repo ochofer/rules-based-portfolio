@@ -129,7 +129,7 @@ def cmd_cycle(args) -> int:
         & (records.contributions["moment"].dt.year == day.year)
         & (records.contributions["moment"].dt.month == day.month)
     ]
-    used = positions.orders_in_month(records, day.year, day.month)
+    used = positions.orders_in_month(records, day.year, day.month, moves=False)
     target, band, rule11 = rule_11.in_force(records, navs, day)
     plan = rules_engine.plan(v[config.EQUITY], v[config.BONDS], v["cash"], orders_used_this_month=used, target=target,
                              band=band)  # fmt: skip
@@ -288,6 +288,15 @@ def cmd_note(args) -> int:
         frame = pd.read_csv(register)
         n = int((pd.to_datetime(frame["date"]).dt.to_period("M") == month).sum()) if len(frame) else 0
         figures.append(f"Departures in {month}: {n if n else 'none'}")
+    moved = config.OUTPUTS_DIR / "change_of_account.csv"
+    if moved.exists():
+        frame = pd.read_csv(moved)
+        if len(frame):
+            frame = frame[pd.to_datetime(frame["purchase_date"]).dt.to_period("M") == month]
+        for day, rows in (frame.groupby("purchase_date") if len(frame) else []):
+            total = rows["total_bps"].iloc[0]
+            figures.append(f"Change of account, purchases of {day}: the difference between the units sold and the units "
+                           f"bought again with the proceeds of the sale, valued at the net asset values of that day, " + ("not yet valued" if pd.isna(total) else fmt.bps(total, signed=False)))  # fmt: skip
     out = config.PRIVATE_DIR / "notes" / f"{month}.md"
     if out.exists():
         raise RuntimeError(f"{out.relative_to(config.ROOT)} exists already, and it is left as it is")

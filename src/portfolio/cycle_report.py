@@ -57,11 +57,15 @@ def _signed(o) -> float:
     return o.amount_eur if o.side == "buy" else -o.amount_eur
 
 
-def orders_before(records, day: date, moment: datetime = None) -> int:
-    """Orders already placed in the month of day: before moment on the day itself, and on the days before it."""
+def orders_before(records, day: date, moment: datetime = None, moves: bool = False) -> int:
+    """Orders already placed in the month of day: before moment on the day itself, and on the days before it. The
+    trades of a change of account are left out unless moves is set: they never take the place of a trade the rules
+    call for."""
     m = records.orders["moment"]
     cut = pd.Timestamp(moment) if moment is not None and moment.date() == day else pd.Timestamp(day)
     same = (m.dt.year == day.year) & (m.dt.month == day.month) & (m < cut)
+    if not moves:
+        same &= ~records.orders["rule"].isin(config.MOVES)
     return int(same.sum())
 
 
@@ -180,9 +184,12 @@ def check_rule_11(row: dict, record: pd.DataFrame = None) -> Check:
                  rule_11.line(row, record), True)
 
 
-def check_rule_6(used: int, proposed: list) -> Check:
+def check_rule_6(used: int, proposed: list, moved: int = 0) -> Check:
     n = len(proposed)
     figure = f"{used} placed earlier this month and {n} proposed: {used + n} of {config.ORDERS_PER_MONTH}"
+    if moved:
+        figure += (f". The {moved} trades of the change of account this month are counted in the departures register, "
+                   "and they take the place of no trade the rules call for")
     return Check(
         "6", "Trades this month against the allowance of five", figure, used + n <= config.ORDERS_PER_MONTH
     )
@@ -245,7 +252,7 @@ def before_orders(records, day: date, at: datetime, values: dict, proposed: list
         check_rule_4(values, proposed, reference, budget_binds, target),
         check_minimum(proposed, reference),
         check_rule_5(values, proposed, reference, waits, target, band),
-        check_rule_6(used, proposed),
+        check_rule_6(used, proposed, orders_before(records, day, at, moves=True) - used),
         check_rule_7(day, at),
         check_rule_10(records, proposed),
     ] + ([check_rule_11(rule11)] if rule11 else [])
@@ -370,6 +377,9 @@ def after_orders(records, day: date, values: dict, proposed: list, written: date
     placed = placed[placed["rule"].isin(["4", "5", "4+5"])]
     if not len(proposed) and not len(placed):
         return "After the trades: none was proposed and none was placed."
+    if not len(placed):
+        return ("After the trades: the proposed trade was not placed." if len(proposed) == 1
+                else f"After the trades: none of the {len(proposed)} proposed trades was placed.")
     start, end = config.ORDER_WINDOW
     wanted = sorted((o.sleeve, o.side) for o in proposed)
     done = sorted((o.sleeve, o.side) for o in placed.itertuples())

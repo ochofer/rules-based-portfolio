@@ -48,7 +48,7 @@ TRANSACTION_FIELDS = [
     "parts",
 ]
 CONTRIBUTION_FIELDS = ["date", "time_amsterdam", "amount_eur", "kind", "source", "note"]
-RULES_OF_AN_ORDER = {"start", "4", "5", "4+5"}
+RULES_OF_AN_ORDER = {"start", "4", "5", "4+5", config.MOVE, config.MOVE_WITH_CASH}
 KINDS = {"start", "top-up"}
 
 
@@ -121,6 +121,14 @@ def read_transactions(path: Path = config.TRANSACTIONS) -> tuple:
                 )
         units = _number(row, "units", where)
         price = _number(row, "price", where)
+        if row["rule"] == config.MOVE_WITH_CASH:
+            try:
+                split = {k: float(v) for k, v in (p.split(":") for p in str(row["parts"]).split("|"))}
+            except ValueError:
+                split = {}
+            if row["side"] != "buy" or set(split) != {config.MOVE, "4"} or abs(sum(split.values()) - units) > 1e-6:
+                raise LedgerError(f"{where}: a purchase of rule {config.MOVE_WITH_CASH} carries parts "
+                                  f"'{config.MOVE}:<units>|4:<units>' that sum to its units")
         fee = _number(row, "fee", where)
         gross = _number(row, "gross_amount", where)
         if units <= 0 or price <= 0:

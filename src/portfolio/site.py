@@ -782,7 +782,7 @@ def _departures(compliance: pd.DataFrame, orders: pd.DataFrame) -> str:
 # Costs ---------------------------------------------------------------------------------------------
 
 
-def costs(page, monthly, implementation, daily):
+def costs(page, monthly, implementation, daily, moves=None):
     traces = []
     # The navy ramp runs from the lightest step to the darkest, so that the part that usually carries the cost,
     # the price paid against net asset value, is the darkest.
@@ -847,7 +847,7 @@ def costs(page, monthly, implementation, daily):
              note="Reference portfolio A applies the same rules at net asset value and without costs, so the gap "
                   "between reference portfolio A and the portfolio is the cumulative cost of running the portfolio. "
                   f"A cost of 10 basis points in one month of {_ref('c7')} moves this line up by 10 basis points in that "
-                  "month."),
+                  "month." + _move_note(moves)),
              None if empty else {"id": "c8", "traces": traces, "layout": layout,
                                  "layout_narrow": {**narrow, "yaxis": {"title": {"text": "Basis points"}}}})  # fmt: skip
 
@@ -3225,6 +3225,24 @@ def simulations(page, history, paths, monthly):
              note=note, height=360, wide=True), {"id": "c28", "traces": traces, "layout": layout})  # fmt: skip
 
 
+def _move_note(moves) -> str:
+    """The sentence beside the implementation cost on each change of account: the difference between the units sold and
+    the units bought again, valued at the net asset values of the purchase day, as a share of the portfolio's value."""
+    if moves is None or not len(moves):
+        return ""
+    out = []
+    for day, rows in moves.groupby("purchase_date", sort=True):
+        when = fmt.day_words(str(day)[:10])
+        total = rows["total_bps"].iloc[0]
+        figure = ("is given here once the net asset values of that day are published" if pd.isna(total) else
+                  f"is {fmt.bps(float(total), signed=False)} of the portfolio's value")  # fmt: skip
+        out.append(f" The change of account, the move of the portfolio to a new account with the same broker, ended with "
+                   f"the purchases of {when}. The difference between the units it sold and the units it bought again with the proceeds of the sale, "
+                   f"valued at the net asset values of that day, {figure}. The line also holds the days in cash between "
+                   "the sale and the purchases.")  # fmt: skip
+    return "".join(out)
+
+
 def _history(path: str) -> str:
     return f'<a href="{config.REPOSITORY_URL}/commits/main/{path}">the commit of {_esc(path)}</a>'
 
@@ -3279,6 +3297,20 @@ def _log_quarterly(page, issues, orders):
              f'</p><ul class="issues">{"".join(items)}</ul>{_source_line("quarterly", "quarterly/")}</article>')  # fmt: skip
 
 
+def _log_dated(page, dated):
+    page.add("log", _section("Dated notes", "log-dated",
+             sub="Each written and committed before a step the rules do not provide for, newest first"))  # fmt: skip
+    if not dated:
+        page.add("log", _card("dated", "Dated notes", "", None, plot=False, wide=True, empty="No dated note so far."))
+        return
+    for n in dated:
+        path = f"notes/dated/{n.path.name}"
+        body = "".join(f"<p>{_esc(para)}</p>" for para in n.body.split("\n\n"))
+        page.add("log", f'<article class="card wide notebody"><h3>{_esc(n.title)}</h3>'
+                 f'<p class="asof">Written {_esc(fmt.day_words(n.day))}. Committed in {_history(path)}</p>'
+                 f'{body}{_source_line("dated", path)}</article>')  # fmt: skip
+
+
 def _log_notes(page, notes_list, next_cycle):
     page.add("log", _section("Monthly notes", "log-notes", sub="Written after each cycle day, newest first"))
     if not notes_list:
@@ -3324,7 +3356,8 @@ def _log_register(page, register):
 
 
 def log(page, monthly, notes_list=(), reports=None, orders=pd.DataFrame(), register=pd.DataFrame(), next_cycle="",
-        issues=(), now=None):  # fmt: skip
+        issues=(), now=None, dated=()):  # fmt: skip
+    _log_dated(page, list(dated))
     _log_quarterly(page, list(issues), orders)
     _log_notes(page, list(notes_list), next_cycle)
     _log_reports(page, reports or {}, orders, next_cycle)
@@ -3779,6 +3812,7 @@ def _bases(out: dict, simulated: dict, correlation: tuple) -> dict:
         "c24": f"{LEDGER}, {HELD}, {FX} and {CALC}. {months}, two UCITS ETFs and cash, EUR",
         "quarterly": "each issue, built once from the tables of the commit it names. Quarterly",
         "notes": "the monthly note, written by hand after each cycle day, with its line of figures from the record. Monthly",
+        "dated": "the dated note, written by hand and committed before the step it fixes. On the day written",
         "cycles": ("the cycle report, which the program writes on the cycle day before any trade, and the trades from "
                    f"{LEDGER}. Monthly, on each cycle day"),
     }
@@ -3807,7 +3841,7 @@ def build(out_dir: Path = None) -> Path:
     overview(page, daily, monthly, out["allocation_now.csv"], orders, out.get("cost_of_ownership.csv", pd.DataFrame()))
     now_row = out["allocation_now.csv"].iloc[0]
     rebalancing(page, daily, orders, out["band_events.csv"], out["compliance.csv"], monthly, now_row)
-    costs(page, monthly, out["implementation_cost.csv"], daily)
+    costs(page, monthly, out["implementation_cost.csv"], daily, out.get("change_of_account.csv", pd.DataFrame()))
     _cost_of_ownership(page, out.get("cost_of_ownership.csv", pd.DataFrame()), out["implementation_cost.csv"], monthly, orders,
                        now_row)  # fmt: skip
     contributions(page, daily, monthly)
@@ -3835,7 +3869,7 @@ def build(out_dir: Path = None) -> Path:
     simulations(page, simulated["history"], simulated["paths"], monthly)
     reports = {p.stem: p.read_text(encoding="utf-8") for p in sorted(config.CYCLES_DIR.glob("*.md"))} if config.CYCLES_DIR.exists() else {}
     log(page, monthly, notes_module.read(), reports, orders, out.get("departures.csv", pd.DataFrame()),
-        _next_cycle_day(now_row), _quarterly_issues(), now_row)  # fmt: skip
+        _next_cycle_day(now_row), _quarterly_issues(), now_row, notes_module.read_dated())  # fmt: skip
     _check_roles(page.charts, palette)
     glossary = "".join(f"<dt>{_esc(a)}</dt><dd>{_esc(b)}</dd>" for a, b in terms())
     page.add("glossary", f'<div class="wide"><dl class="terms">{glossary}</dl></div>')

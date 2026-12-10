@@ -108,6 +108,45 @@ def read(folder: Path = None) -> list:
     return sorted(notes, key=lambda n: n.month, reverse=True)
 
 
+DATED_FILE = re.compile(r"^(\d{4}-\d{2}-\d{2})\.md$")
+
+
+@dataclass(frozen=True)
+class DatedNote:
+    day: date
+    title: str
+    body: str  # paragraphs separated by blank lines
+    path: Path
+
+
+def read_dated(folder: Path = None) -> list:
+    """Every dated note in notes/dated/, newest first. A dated note fixes, before it is taken, a step the rules do not
+    provide for, such as a change of account. Its file is named by the day it is written, YYYY-MM-DD.md, and opens
+    with its title after '# '."""
+    folder = Path(folder or config.NOTES_DIR / "dated")
+    if not folder.exists():
+        return []
+    notes = []
+    for path in sorted(folder.glob("*.md")):
+        m = DATED_FILE.match(path.name)
+        if not m:
+            raise NoteError(f"notes/dated/{path.name}: the file name is not YYYY-MM-DD.md")
+        lines = path.read_text(encoding="utf-8").strip().splitlines()
+        if not lines or not lines[0].startswith("# ") or len(lines[0]) < 3:
+            raise NoteError(f"notes/dated/{path.name}: the first line must be its title, after '# '")
+        blocks, current = [], []
+        for line in [x.rstrip() for x in lines[1:]] + [""]:
+            if line.strip():
+                current.append(line.strip())
+            elif current:
+                blocks.append(" ".join(current))
+                current = []
+        if not blocks:
+            raise NoteError(f"notes/dated/{path.name}: it has a title and no text")
+        notes.append(DatedNote(pd.Timestamp(m.group(1)).date(), lines[0][2:].strip(), "\n\n".join(blocks), path))
+    return sorted(notes, key=lambda n: n.day, reverse=True)
+
+
 def draft(month: pd.Period, cycle_day: date, figures: str) -> str:
     return (f"# {month.strftime('%B %Y')}\n\n{CYCLE_DAY}: {cycle_day}.\n\n{FIGURES}{figures}\n\n"
             f"{DRAFT_MARK}, {WORDS[0]} to {WORDS[1]} words: what the weights did, the trades placed and what they "
