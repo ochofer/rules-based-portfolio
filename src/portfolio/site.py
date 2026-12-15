@@ -670,9 +670,21 @@ def rebalancing(page, daily, orders, band, compliance, monthly, now=None):
     empty = None if len(history) else "The equity weight starts on the first valuation day."
     low, high = rule_11.current_band()
     traces = []
+    # The days on which the portfolio held only cash, between the sales and the purchases of a change of account:
+    # the line breaks over them, and a shaded interval runs from the first of them to the first day invested again.
+    in_cash = set(history.loc[history["weight_cash"] >= 0.999, "date"]) if len(history) else set()
+    cash_spans = []
+    dates = list(history["date"])
+    for i, d in enumerate(dates):
+        if d in in_cash and (i == 0 or dates[i - 1] not in in_cash):
+            j = i
+            while j + 1 < len(dates) and dates[j + 1] in in_cash:
+                j += 1
+            cash_spans.append((d, dates[min(j + 1, len(dates) - 1)]))
     if len(history):
         traces.append({"type": "scatter", "mode": "lines", "name": "Equity weight", "x": list(history["date"]),
-                       "y": [fmt.rounded(v * 100, 1) for v in history["weight_equity"]],
+                       "y": [None if d in in_cash else fmt.rounded(v * 100, 1)
+                             for d, v in zip(history["date"], history["weight_equity"])],
                        "line": {"color": "@equity", "width": 2},
                        **_hover([f"{fmt.day_words(d)}<br>Equity weight {fmt.pct(v)}" for d, v in
                                  zip(history["date"], history["weight_equity"])])})  # fmt: skip
@@ -687,6 +699,20 @@ def rebalancing(page, daily, orders, band, compliance, monthly, now=None):
                                "y": [fmt.rounded(p[1] * 100, 1) for p in pts],
                                "marker": {"size": size, "color": role, "line": {"color": "@surface", "width": 2}},
                                **_hover([f"{fmt.day_words(d)}<br>{label}" for d, _ in pts])})  # fmt: skip
+        # A sale is drawn at the equity weight at the close of its day, or, when the portfolio then held only cash,
+        # at the weight of the last day before it.
+        before = {d: weight_on[prev] for prev, d in zip(dates, dates[1:])}
+        for sleeve, role, label, size, edge in (("equity", "@equity", "Sale of the equity ETF", 17, 2),
+                                                ("bonds", "@bonds", "Sale of the bond ETF", 7, 1)):  # fmt: skip
+            sel = orders[(orders["sleeve"] == sleeve) & (orders["side"] == "sell")] if len(orders) else orders
+            pts = [(d, before.get(d) if d in in_cash else weight_on[d]) for d in sel["date"] if d in weight_on] if len(sel) else []
+            pts = [p for p in pts if p[1] is not None]
+            if pts:
+                traces.append({"type": "scatter", "mode": "markers", "name": label, "x": [p[0] for p in pts],
+                               "y": [fmt.rounded(p[1] * 100, 1) for p in pts],
+                               "marker": {"size": size, "symbol": "triangle-down", "color": role,
+                                          "line": {"color": "@surface", "width": edge}},
+                               **_hover([f"{fmt.day_words(d)}<br>{label}" for d, _ in pts])})  # fmt: skip
         annotations = []
         if len(band):
             pts = [(d, weight_on.get(d)) for d in band["date"] if d in weight_on]
@@ -694,7 +720,7 @@ def rebalancing(page, daily, orders, band, compliance, monthly, now=None):
                            "x": [p[0] for p in pts], "y": [fmt.rounded(p[1] * 100, 1) for p in pts],
                            "marker": {"size": 11, "symbol": "diamond", "color": "@status_breach"},
                            **_hover([f"{fmt.day_words(d)}<br>Band trade, rule 5" for d, _ in pts])})  # fmt: skip
-            annotations += [_label(p[0], fmt.rounded(p[1] * 100, 1), "◆ Band trade") for p in pts]
+            annotations += [_label(p[0], fmt.rounded(p[1] * 100, 1), "Band trade") for p in pts]
         missed = compliance[compliance["issue"] == "called for by the rules and not placed"] if len(compliance) else compliance
         if len(missed):
             pts = [(d, weight_on.get(d)) for d in missed["date"] if d in weight_on]
@@ -703,13 +729,21 @@ def rebalancing(page, daily, orders, band, compliance, monthly, now=None):
                            "marker": {"size": 11, "symbol": "circle-open", "color": "@status_missed",
                                       "line": {"width": 2}},
                            **_hover([f"{fmt.day_words(d)}<br>Trade called for by the rules and not placed" for d, _ in pts])})  # fmt: skip
-            annotations += [_label(p[0], fmt.rounded(p[1] * 100, 1), "○ Not placed") for p in pts]
+            # The label stands under the ring, so that a trade on the next day keeps its marker clear.
+            annotations += [_label(p[0], fmt.rounded(p[1] * 100, 1), "Not placed", anchor="center", xshift=0, yshift=-17)
+                            for p in pts]
+        for x0, x1 in cash_spans:
+            middle = pd.Timestamp(x0) + (pd.Timestamp(x1) - pd.Timestamp(x0)) / 2
+            annotations.append(_label(f"{middle:%Y-%m-%d}", 78, "In cash, change of account", anchor="center", xshift=0))
     wide, narrow = _date_axes(history["date"])
     layout = {"showlegend": True, "yaxis": {"title": {"text": "Equity weight, per cent"}, "range": [60, 80], "dtick": 5},
               **wide,
               "shapes": [{"type": "rect", "xref": "paper", "yref": "y", "x0": 0, "x1": 1, "y0": low * 100,
                           "y1": high * 100, "fillcolor": "@band", "line": {"width": 0}, "layer": "below"},
-                         _hline(70, "@ink")]}  # fmt: skip
+                         _hline(70, "@ink")]
+                        + [{"type": "rect", "xref": "x", "yref": "paper", "x0": x0, "x1": x1, "y0": 0, "y1": 1,
+                            "fillcolor": "@cash", "opacity": 0.18, "line": {"width": 0}, "layer": "below"}
+                           for x0, x1 in cash_spans]}  # fmt: skip
     if len(history):
         layout["annotations"] = annotations
     rows = [[fmt.day_short(r["date"]), fmt.pct(r["weight_equity"]), fmt.pct(r["weight_bonds"]), fmt.pct(r["weight_cash"])]

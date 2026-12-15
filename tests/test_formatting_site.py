@@ -353,3 +353,26 @@ def test_every_source_line_says_where_the_data_come_from_before_the_files():
         assert reader.count(". ") >= 1, text
         assert all(re.match(r"(outputs|mandate|method|cycles|notes|quarterly)/", f) for f in files.rstrip(".").split(", ")), text
 
+
+
+def test_the_equity_weight_breaks_over_the_days_in_cash_and_the_sales_of_a_change_of_account_are_marked():
+    # Built from the committed tables: the change of account of December 2026 sold both ETFs on 8 December and
+    # bought them again on 11 December, so the closes of 8, 9 and 10 December are in cash.
+    out = {name: pd.read_csv(config.OUTPUTS_DIR / name) for name in
+           ("portfolio_daily.csv", "orders.csv", "band_events.csv", "compliance.csv", "metrics_monthly.csv", "allocation_now.csv")}  # fmt: skip
+    page = site.Page()
+    site.rebalancing(page, out["portfolio_daily.csv"], out["orders.csv"], out["band_events.csv"], out["compliance.csv"],
+                     out["metrics_monthly.csv"], out["allocation_now.csv"].iloc[0])  # fmt: skip
+    chart = next(c for c in page.charts if c["id"] == "c5")
+    line = next(t for t in chart["traces"] if t["name"] == "Equity weight")
+    y = dict(zip(line["x"], line["y"]))
+    assert [y[d] for d in ("2026-12-08", "2026-12-09", "2026-12-10")] == [None, None, None]
+    assert y["2026-12-07"] is not None and y["2026-12-11"] is not None
+    spans = [(s["x0"], s["x1"]) for s in chart["layout"]["shapes"] if s.get("xref") == "x"]
+    assert spans == [("2026-12-08", "2026-12-11")]
+    for name in ("Sale of the equity ETF", "Sale of the bond ETF"):
+        sale = next(t for t in chart["traces"] if t["name"] == name)
+        assert sale["x"] == ["2026-12-08"] and sale["y"] == [y["2026-12-07"]]
+    labels = [a["text"] for a in chart["layout"]["annotations"]]
+    assert "Not placed" in labels and "In cash, change of account" in labels
+    assert not any(t.startswith(("○", "◆")) for t in labels)
