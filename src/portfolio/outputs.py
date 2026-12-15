@@ -98,7 +98,7 @@ def build(refresh: bool = False, today: date = None, out_dir: Path = config.OUTP
     # all three funds have published a net asset value, so the whole page keeps one date.
     alt_name, alt_isin = references.alternative_fund()
     alt_usd = prices.load_alternative(alt_isin, refresh)
-    navs = navs.loc[: min(navs.index.max(), alt_usd.index.max())]
+    navs = navs.loc[: min(series["equity_usd"].index.max(), series["bonds_eur"].index.max(), alt_usd.index.max())]
     alt_eur = alt_usd.reindex(alt_usd.index.union(navs.index)).ffill().reindex(navs.index) / navs["usd_per_eur"]
     # Rule 11: the allocation test at each month end, each row written once, and the target weights and the band in
     # force on each cycle day from 5 January 2027, each row kept as first written, which every figure below reads.
@@ -165,7 +165,8 @@ def build(refresh: bool = False, today: date = None, out_dir: Path = config.OUTP
     written.append(_write(issues, "compliance.csv", as_of, out_dir))
     moves = metrics.move_costs(records, navs, values)
     written.append(_write(moves, "change_of_account.csv", as_of, out_dir))
-    written.append(_write(metrics.departures(issues, placed, moves), "departures.csv", as_of, out_dir))
+    quotes = metrics.late_quotes(records)
+    written.append(_write(metrics.departures(issues, placed, moves, quotes), "departures.csv", as_of, out_dir))
     written.append(_write(metrics.sleeve_correlation(navs), "etf_correlation.csv", as_of, out_dir))
     if len(monthly):
         written.append(_write(monthly, "metrics_monthly.csv", as_of, out_dir))
@@ -421,19 +422,20 @@ def _comparison_inputs(refresh, today, navs, table, alt_usd, alt_eur, look, equi
         except UNREADABLE:
             spec[key] = {"eur": None, "status": f"series not read on {read_on}"}
             continue
-        if late_status(values, last):
-            spec[key] = {"eur": None, "status": late_status(values, last)}
-            continue
-        on_days = values.reindex(values.index.union(navs.index)).ffill().reindex(navs.index)
         dollar = currency == "USD"
-        spec[key] = {"eur": on_days / navs["usd_per_eur"] if dollar else on_days, "usd": values if dollar else None, "share": 1.0}
-        if key in starts:
-            spec[key]["from"] = pd.Timestamp(starts[key])
         issuer = prices.ISSUER_NAME[prices.COMPARATOR_FEEDS[isin][0]]
         label = f"{issuer}, {isin}, net asset values in {'US dollars' if dollar else 'euro'}"
         if issuer == "DWS":
             label += ", from the product page's historical data after its entry gate for the Netherlands, non-professional investor"
+        # The sources table gives the date of the last value read, also for a fund whose values stop early.
         sources.append((label, prices.comparator_cache_name(isin), values.index.max()))
+        if late_status(values, last):
+            spec[key] = {"eur": None, "status": late_status(values, last)}
+            continue
+        on_days = values.reindex(values.index.union(navs.index)).ffill().reindex(navs.index)
+        spec[key] = {"eur": on_days / navs["usd_per_eur"] if dollar else on_days, "usd": values if dollar else None, "share": 1.0}
+        if key in starts:
+            spec[key]["from"] = pd.Timestamp(starts[key])
 
     rows = []
 
@@ -461,13 +463,15 @@ def _comparison_inputs(refresh, today, navs, table, alt_usd, alt_eur, look, equi
     mapping = pd.read_csv(config.METHOD_DIR / "lifestrategy_underlying.csv")
     charges = {}
     for key in ("lifestrategy_60", "lifestrategy_80"):
+        # The ongoing charges come from the factsheet, so the cost table keeps them when the
+        # fund's net asset values stop before the record's last day.
+        charges[key] = prices.load_lifestrategy_charges(isin_of[key], refresh)
         if spec[key].get("eur") is None:
             continue
         allocation, dated = prices.load_lifestrategy_allocation(isin_of[key], refresh)
         share, weights = comparisons.mixed_regions(allocation, mapping, held, world)
         spec[key].update(share=share, bonds_na=True)
         snapshot(key, weights, dated)
-        charges[key] = prices.load_lifestrategy_charges(isin_of[key], refresh)
         sources.append((f"Vanguard, {isin_of[key]}, monthly factsheet", f"vanguard/{isin_of[key]}_factsheet.pdf", dated))
     previous_path = Path(out_dir) / "comparison_regions.csv"
     previous = None

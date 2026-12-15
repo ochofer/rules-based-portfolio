@@ -74,11 +74,12 @@ def cmd_check(args) -> int:
         f"{_count(len(records.contributions), 'contribution', 'contributions')}, "
         f"{_count(len(records.pre_book), 'row', 'rows')} recorded before the portfolio started."
     )
-    for line in records.breaches:
+    breaches = records.breaches + ledger_module.late_quotes(records.orders)
+    for line in breaches:
         print("  breach of rule 7:", line)
     for line in records.gaps:
         print("  not recorded:", line)
-    if not records.breaches and not records.gaps:
+    if not breaches and not records.gaps:
         print("  No breach of rule 7 and nothing missing.")
     return 0
 
@@ -255,10 +256,12 @@ def cmd_post(args) -> int:
     return 0
 
 
-def cmd_note(args) -> int:
-    day = _cycle_day_of(args)
+def note_figures(records, navs, day: date, outputs_dir: Path = None) -> str:
+    """The monthly note's line of figures for the cycle day day, each a figure the page shows. The weight after the
+    cycle day is the one the proposed trades give when at least one trade was placed; when none was, the line says
+    it is the weight the proposed trades give."""
+    outputs_dir = Path(outputs_dir or config.OUTPUTS_DIR)
     month = pd.Period(day, "M")
-    records, held, navs, series = _load(args.refresh, day)
     values, plan = cycle_report.proposal_on(records, navs, day)
     total = sum(values.values())
     on_day = records.orders["moment"].dt.date == day
@@ -272,36 +275,46 @@ def cmd_note(args) -> int:
     top_up = (f"Top-up (the fixed monthly contribution) recorded {month_top_ups['moment'].min().date()}"
               if len(month_top_ups) else "No top-up (the fixed monthly contribution) recorded this month")  # fmt: skip
     target = round(target_weights[config.EQUITY] * 100)
+    weight_after = "after it" if len(placed) else "at the weights the proposed trades give"
     figures = [top_up,
                f"Equity weight {fmt.pct(values[config.EQUITY] / total)} before the cycle day and {fmt.pct(after / total)} "
-               f"after it, against a target weight (the weight the rules aim for) of {target}%",
+               f"{weight_after}, against a target weight (the weight the rules aim for) of {target}%",
                f"Band ({low} to {high} per cent) {'triggered' if plan.band_triggered else 'not triggered'}",
                f"{len(placed)} trade{'' if len(placed) == 1 else 's'} placed against {len(plan.orders)} proposed"]  # fmt: skip
-    monthly_path = config.OUTPUTS_DIR / "metrics_monthly.csv"
+    monthly_path = outputs_dir / "metrics_monthly.csv"
     monthly = pd.read_csv(monthly_path) if monthly_path.exists() else pd.DataFrame()
     previous = str(month - 1)
     if "month" in monthly and (monthly["month"] == previous).any():
         row = monthly[monthly["month"] == previous].iloc[0]
         figures.append(f"Implementation cost of {previous}: {fmt.bps(row['implementation_cost_month_bps'])}")
-    register = config.OUTPUTS_DIR / "departures.csv"
+    register = outputs_dir / "departures.csv"
     if register.exists():
         frame = pd.read_csv(register)
         n = int((pd.to_datetime(frame["date"]).dt.to_period("M") == month).sum()) if len(frame) else 0
         figures.append(f"Departures in {month}: {n if n else 'none'}")
-    moved = config.OUTPUTS_DIR / "change_of_account.csv"
+    moved = outputs_dir / "change_of_account.csv"
     if moved.exists():
         frame = pd.read_csv(moved)
         if len(frame):
             frame = frame[pd.to_datetime(frame["purchase_date"]).dt.to_period("M") == month]
-        for day, rows in (frame.groupby("purchase_date") if len(frame) else []):
-            total = rows["total_bps"].iloc[0]
-            figures.append(f"Change of account, purchases of {day}: the difference between the units sold and the units "
-                           f"bought again with the proceeds of the sale, valued at the net asset values of that day, " + ("not yet valued" if pd.isna(total) else fmt.bps(total, signed=False)))  # fmt: skip
+        for purchase_day, rows in (frame.groupby("purchase_date") if len(frame) else []):
+            moved_bps = rows["total_bps"].iloc[0]
+            figures.append(f"Change of account, purchases of {purchase_day}: the difference between the units sold and "
+                           f"the units bought again with the proceeds of the sale, valued at the net asset values of "
+                           f"that day, " + ("not yet valued" if pd.isna(moved_bps) else fmt.bps(moved_bps, signed=False)))  # fmt: skip
+    return ". ".join(figures) + "."
+
+
+def cmd_note(args) -> int:
+    day = _cycle_day_of(args)
+    month = pd.Period(day, "M")
+    records, held, navs, series = _load(args.refresh, day)
+    line = note_figures(records, navs, day)
     out = config.PRIVATE_DIR / "notes" / f"{month}.md"
     if out.exists():
         raise RuntimeError(f"{out.relative_to(config.ROOT)} exists already, and it is left as it is")
     out.parent.mkdir(parents=True, exist_ok=True)
-    text = notes.draft(month, day, ". ".join(figures) + ".")
+    text = notes.draft(month, day, line)
     out.write_text(text, encoding="utf-8")
     print(text)
     print(f"Draft written to {out.relative_to(config.ROOT)}. Write the note in place of its last paragraph, then "

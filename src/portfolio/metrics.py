@@ -291,6 +291,8 @@ def compliance(ledger: Ledger, navs_eur: pd.DataFrame, today: date) -> tuple:
             issues.append(
                 {"date": o.date, "sleeve": o.sleeve, "side": o.side, "issue": "on a day Xetra is closed"}
             )
+    for q in late_quotes(ledger).itertuples():
+        issues.append({"date": q.date, "sleeve": q.sleeve, "side": q.side, "issue": QUOTE_AFTER})
     cycle_days = set(_cycle_days(first, today))
     for day in sorted(cycle_days):
         last_close = pd.Timestamp(trading_days.previous_trading_day(day))
@@ -480,6 +482,7 @@ MOVE_PURCHASE = "bought again on the new account"
 MOVE_PURCHASE_WITH_CASH = "bought again on the new account with cash left by a cycle day"
 LATE_CASH = "invested cash left by an earlier cycle day"
 BEYOND_FIVE = "beyond five trades in the month"
+QUOTE_AFTER = "bid and ask saved after the trade executed"
 
 _DEPARTURE = {
     MOVE_SALE: (
@@ -515,6 +518,11 @@ _DEPARTURE = {
         "{what} was placed outside 15:45 to 17:00 Amsterdam time",
         "Kept in the record as placed",
     ),
+    QUOTE_AFTER: (
+        "7",
+        "The bid and ask of {what_lower} were saved {seconds} after the trade executed, not before it was placed",
+        "Kept in the record as placed",
+    ),
     "on a day Xetra is closed": (
         "7",
         "{what} was placed on a day Xetra was closed",
@@ -538,9 +546,26 @@ _DEPARTURE = {
 }
 
 
-def departures(issues: pd.DataFrame, placed: pd.DataFrame, moves: pd.DataFrame = None) -> pd.DataFrame:
+def late_quotes(ledger: Ledger) -> pd.DataFrame:
+    """The orders whose bid and ask were saved after the order executed, by the time the ledger records: the
+    seconds between the execution and the quote, and the side of the quote the execution price equals, if any."""
+    rows = []
+    for o in ledger.orders.itertuples():
+        if pd.isna(o.quote_moment) or o.quote_moment <= o.moment:
+            continue
+        side_of_quote = "ask" if o.side == "buy" else "bid"
+        quoted = o.ask if o.side == "buy" else o.bid
+        rows.append({"date": pd.Timestamp(o.moment.date()), "sleeve": o.sleeve, "side": o.side,
+                     "seconds": int((o.quote_moment - o.moment).total_seconds()),
+                     "price_at": side_of_quote if pd.notna(quoted) and abs(o.price - quoted) < 1e-9 else ""})  # fmt: skip
+    return pd.DataFrame(rows, columns=["date", "sleeve", "side", "seconds", "price_at"])
+
+
+def departures(issues: pd.DataFrame, placed: pd.DataFrame, moves: pd.DataFrame = None,
+               quotes: pd.DataFrame = None) -> pd.DataFrame:
     """The departures register from the compliance rows: date, rule, what happened and the consequence. moves is
-    the table of move_costs(), whose difference in units each purchase on the new account gives."""
+    the table of move_costs(), whose difference in units each purchase on the new account gives; quotes is the
+    table of late_quotes()."""
     rows = []
     kinds = issues.groupby(["date", "sleeve", "side"])["issue"].apply(set).to_dict() if len(issues) else {}
     for r in issues.itertuples():
@@ -567,9 +592,18 @@ def departures(issues: pd.DataFrame, placed: pd.DataFrame, moves: pd.DataFrame =
             produced = len(on_day) and (on_day["produced_by_rules"] == "yes").all()
             if alone and produced:
                 consequence += ". The order is the one the rules call for, and only its time departed"
+        seconds = ""
+        if r.issue == QUOTE_AFTER:
+            q = quotes[(quotes["date"] == r.date) & (quotes["sleeve"] == r.sleeve) & (quotes["side"] == r.side)]
+            n = int(q["seconds"].iloc[0])
+            seconds = f"{n} second{'' if n == 1 else 's'}"
+            at = q["price_at"].iloc[0]
+            consequence += (f". The execution price equals the saved {at}, and the" if at else ". The") + \
+                " trade's half-spread is measured against that quote"
         cycle = _last_cycle_day_before(pd.Timestamp(r.date).date())
         rows.append({"date": r.date, "rule": rule, "what_happened": happened.format(
-                         what=what, cycle=f"{cycle.day} {cycle:%B %Y}") + ".",
+                         what=what, what_lower=what[0].lower() + what[1:], seconds=seconds,
+                         cycle=f"{cycle.day} {cycle:%B %Y}") + ".",
                      "consequence": consequence + "."})  # fmt: skip
     return pd.DataFrame(rows, columns=["date", "rule", "what_happened", "consequence"])
 

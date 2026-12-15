@@ -755,26 +755,39 @@ def _orders_named(group: pd.DataFrame, orders: pd.DataFrame) -> str:
     sleeves = sorted(set(group["sleeve"]), key=lambda x: config.SLEEVES.index(x))
     words = {"equity": "equity", "bonds": "bond"}
     what = " and ".join(words[x] for x in sleeves) + (" trades" if len(sleeves) > 1 else " trade")
-    first = len(orders) and (orders[orders["date"] == day]["rule"] == "start").all()
+    on_day = orders[orders["date"] == day] if len(orders) else orders
+    first = len(on_day) and (on_day["rule"] == "start").all()
     return f"The {what} of {fmt.day_words(day)}" + (", the first purchases," if first else "")
 
 
 def _departures(compliance: pd.DataFrame, orders: pd.DataFrame) -> str:
     """One plain sentence per kind of departure from the rules, with the orders it concerns."""
+    from .metrics import LATE_CASH, MOVE_PURCHASE, MOVE_PURCHASE_WITH_CASH, MOVE_SALE, QUOTE_AFTER
+
     if not len(compliance):
         return "The departures register has no entry so far."
     start, end = (t.strftime("%H:%M") for t in config.ORDER_WINDOW)
+    # {who} names the trades of each day, {verb} is was or were, {etfs} is both ETFs or the one ETF traded.
+    again = "{who} bought {etfs} again on the new account with the proceeds of the sale."
     rule = {"outside the rule 7 window": (f"Rule 7 allows trades between {start} and {end} Amsterdam time.",
-                                          "{} placed outside that window."),
-            "on a day Xetra is closed": ("Rule 7 allows trades only on trading days.", "{} placed on a day Xetra was closed."),
-            "called for by the rules and not placed": ("", "{} called for by the rules and not placed.")}  # fmt: skip
+                                          "{who} {verb} placed outside that window."),
+            "on a day Xetra is closed": ("Rule 7 allows trades only on trading days.",
+                                         "{who} {verb} placed on a day Xetra was closed."),
+            "called for by the rules and not placed": ("", "{who} {verb} called for by the rules and not placed."),
+            MOVE_SALE: ("", "{who} sold {etfs} to move the portfolio to a new account."),
+            MOVE_PURCHASE: ("", again),
+            MOVE_PURCHASE_WITH_CASH: ("", again),
+            LATE_CASH: ("", "{who} {verb} used to invest cash left by an earlier cycle day."),
+            QUOTE_AFTER: ("Rule 7 asks for the bid and ask quoted when a trade is placed.",
+                          "{who} {verb} placed with its bid and ask saved after it executed.")}  # fmt: skip
     sentences = []
     for issue, group in compliance.groupby("issue", sort=False):
-        lead, body = rule.get(issue, ("", "{} " + issue + "."))
+        lead, body = rule.get(issue, ("", "{who} {verb} " + issue + "."))
         named = [_orders_named(g, orders) for _, g in group.groupby("date")]
-        verb = "were" if len(group) > 1 else "was"
+        sleeves = set(group["sleeve"])
+        etfs = "both ETFs" if len(sleeves) > 1 else ("the equity ETF" if config.EQUITY in sleeves else "the bond ETF")
         sentences += [lead] if lead else []
-        sentences.append(body.format(" ".join(named) + f" {verb}").replace("  ", " "))
+        sentences.append(body.format(who=" ".join(named), verb="were" if len(group) > 1 else "was", etfs=etfs))
     sentences.append("The record keeps every trade as it was placed.")
     return " ".join(sentences)
 
@@ -3660,6 +3673,18 @@ def _bases(out: dict, simulated: dict, correlation: tuple) -> dict:
         return _and(sorted({_issuer(n) for n in names}, key=ISSUER_ORDER.index))
 
     by_comparator = summary.set_index("comparator") if len(summary) else pd.DataFrame(columns=["band"])
+
+    def ends(keys) -> str:
+        """For each comparator of a table whose net asset values stop before the record's last day, the date of its
+        last value, after the table's period."""
+        out = []
+        for k in keys:
+            status = by_comparator.loc[k, "status"] if k in by_comparator.index and "status" in by_comparator else None
+            if isinstance(status, str) and re.fullmatch(r"net asset values (?:of \S+ )?only to \d{4}-\d{2}-\d{2}", status):
+                name = re.sub(r"^The ", "the ", str(by_comparator.loc[k, "name"]))
+                out.append(f"{name} to {day(status.split()[-1])}")
+        return "".join(f", {x}" for x in out)
+
     shown = [k for k in by_comparator.index if k != "portfolio" and not pd.isna(by_comparator.loc[k, "band"])]
     benchmark_shown = "benchmark" in shown
     differences = (f"{LEDGER}, the net asset values of the funds held and compared from "
@@ -3716,12 +3741,13 @@ def _bases(out: dict, simulated: dict, correlation: tuple) -> dict:
                         f"the portfolio and {len(summary) - 1} comparators, EUR"),
         "comparisons-differences": differences,
         "comparisons-same-rules": (f"{LEDGER}, {HELD}, State Street's for the first-ranked equity fund, {FX}, MSCI ACWI "
-                                   f"and Vanguard's monthly factsheet for the benchmark, and {CALC}. {held_days}{bench}, "
-                                   "the benchmark and three comparators, EUR"),
+                                   f"and Vanguard's monthly factsheet for the benchmark, and {CALC}. {held_days}{bench}"
+                                   + ends(["first_ranked"]) + ", the benchmark and three comparators, EUR"),
         "comparisons-splits": f"{LEDGER}, {HELD}, {FX} and {CALC}. {held_days}, the two ETFs at four other splits, EUR",
         "comparisons-one-fund": (f"{LEDGER}, {HELD}, the six funds' net asset values from HSBC, State Street, Vanguard, "
                                  f"DWS and HANetf, {FX} and {CALC}. {held_days}"
                                  + (f", the Mag7 fund from {day(mag7)}" if isinstance(mag7, str) else "")
+                                 + ends(["sp500", "msci_world", "lifestrategy_60", "lifestrategy_80", "nasdaq100", "mag7"])
                                  + ", six single funds, EUR"),
         "comparisons-selection": (f"the issuers' factsheets of {month(sheets.min())} to "
                                   f"{month(sheets.max())} and {CALC}. Calendar years "
@@ -3729,7 +3755,7 @@ def _bases(out: dict, simulated: dict, correlation: tuple) -> dict:
                                   "the MSCI World and the Nasdaq-100, percentage points"),
         "comparisons-market": (f"{LEDGER}, {HELD}, the class funds' net asset values from iShares and State Street, "
                                "with the distributions of the aggregate fund, the weights of Doeswijk, Lam and Swinkels "
-                               f"(2024), {FX} and {CALC}. {held_days}, {in_funds}, EUR"),
+                               f"(2024), {FX} and {CALC}. {held_days}" + ends(["market_portfolio"]) + f", {in_funds}, EUR"),
         "comparisons-market-weights": ((f"the weights of Doeswijk, Lam and Swinkels (2024), version 6, the class funds' "
                                         f"factsheets and net asset values from iShares and State Street, {FX} and {CALC}. "
                                         f"Weights of {day(market['published_as_of'].iloc[0])}, carried to "

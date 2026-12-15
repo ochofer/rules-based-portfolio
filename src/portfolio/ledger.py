@@ -3,8 +3,8 @@
 The ledger is two CSV files kept outside git: transactions.csv, one row per order, and
 contributions.csv, one row per contribution. read() loads both and checks them before anything else
 runs. A malformed row, a sale of more units than are held or cash below zero stops the program with the
-row named. An order outside rule 7's window or on a day Xetra is closed is a breach of rule 7: it is
-reported and kept as recorded, never corrected.
+row named. An order outside rule 7's window or on a day Xetra is closed is a breach of rule 7, and so is an order
+whose bid and ask were saved after it executed (late_quotes): each is reported and kept as recorded, never corrected.
 
 Rows marked pre_book = yes (the sale of a holding before the first purchase) are kept for the record of
 rule 10 and play no part in the portfolio.
@@ -47,6 +47,8 @@ TRANSACTION_FIELDS = [
     "rule",
     "parts",
 ]
+# An optional column of transactions.csv: the time, Amsterdam, at which the bid and ask of the order were saved.
+QUOTE_TIME_FIELD = "quote_time_amsterdam"
 CONTRIBUTION_FIELDS = ["date", "time_amsterdam", "amount_eur", "kind", "source", "note"]
 RULES_OF_AN_ORDER = {"start", "4", "5", "4+5", config.MOVE, config.MOVE_WITH_CASH}
 KINDS = {"start", "top-up"}
@@ -140,6 +142,9 @@ def read_transactions(path: Path = config.TRANSACTIONS) -> tuple:
                 f"{where}: units times price is {units * price:.4f}, gross_amount is {gross:.2f}"
             )
         moment = datetime.combine(pd.Timestamp(row["date"]).date(), _time_of(row["time_amsterdam"], where))
+        # The time the bid and ask were saved, when the ledger records it (QUOTE_TIME_FIELD, optional).
+        saved = str(row.get(QUOTE_TIME_FIELD, "") or "").strip()
+        quote_moment = datetime.combine(moment.date(), _time_of(saved, where)) if saved else pd.NaT
         sleeve = config.SLEEVE_OF_ISIN[row["isin"]]
         cash_change = -(gross + fee) if row["side"] == "buy" else gross - fee
         orders.append(
@@ -157,6 +162,7 @@ def read_transactions(path: Path = config.TRANSACTIONS) -> tuple:
                 parts=row["parts"],
                 bid=_number(row, "bid", where, required=False),
                 ask=_number(row, "ask", where, required=False),
+                quote_moment=quote_moment,
                 cost_basis_eur=_number(row, "cost_basis_eur", where, required=False),
                 realised_gain_eur=_number(row, "realised_gain_eur", where, required=False),
                 line=i,
@@ -176,6 +182,7 @@ def read_transactions(path: Path = config.TRANSACTIONS) -> tuple:
         "parts",
         "bid",
         "ask",
+        "quote_moment",
         "cost_basis_eur",
         "realised_gain_eur",
         "line",
@@ -220,6 +227,19 @@ def rule_7_breaches(orders: pd.DataFrame) -> list:
             out.append(
                 f"{day} {clock}: order outside 15:45 to 17:00 Amsterdam time (rule 7), "
                 f"transactions.csv line {row.line}"
+            )
+    return out
+
+
+def late_quotes(orders: pd.DataFrame) -> list:
+    """Orders whose bid and ask were saved after the order executed, by the quote time the ledger records."""
+    out = []
+    for row in orders.itertuples():
+        saved = getattr(row, "quote_moment", pd.NaT)
+        if pd.notna(saved) and saved > row.moment:
+            out.append(
+                f"{row.moment.date()} {row.moment.time()}: bid and ask saved {int((saved - row.moment).total_seconds())} "
+                f"seconds after the order executed (rule 7), transactions.csv line {row.line}"
             )
     return out
 

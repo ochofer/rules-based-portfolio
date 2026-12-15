@@ -16,6 +16,7 @@ as_of,source,downloaded,last_date_covered,address
 2026-12-14,"State Street, IE00BFY0GT14, net asset values in US dollars",2026-12-15,2026-12-14,https://www.ssga.com/library-content/products/fund-data/etfs/emea/navhist-emea-en-sppw-gy.xlsx
 2026-12-14,"Vanguard, IE00BMVB5P51, net asset values in euro",2026-12-15,2026-12-14,https://www.vanguard.co.uk/gpx/graphql
 2026-12-14,"Vanguard, IE00BMVB5R75, net asset values in euro",2026-12-15,2026-12-14,https://www.vanguard.co.uk/gpx/graphql
+2026-12-14,"DWS, IE00BMFKG444, net asset values in US dollars, from the product page's historical data after its entry gate for the Netherlands, non-professional investor",2026-12-15,2026-12-11,https://etf.deutsche-am.com/api/pdp/nl-nl/etf/IE00BMFKG444/historicaldata/download?startDate={start}&endDate={end}&includeTax=false
 2026-12-14,"HANetf, IE000NFL4BX4, net asset values in US dollars",2026-12-15,2026-12-14,https://hanetf.com/wp-content/assets/upload/NAV_history-MAGZ-IE000NFL4BX4-all-all.xlsx
 2026-12-14,"State Street, IE00B44Z5B48, net asset values in US dollars",2026-12-15,2026-12-14,https://www.ssga.com/library-content/products/fund-data/etfs/emea/navhist-emea-en-spyy-gy.xlsx
 2026-12-14,"State Street, IE00BFY0GT14, daily holdings",2026-12-15,2026-12-14,https://www.ssga.com/library-content/products/fund-data/etfs/emea/holdings-daily-emea-en-sppw-gy.xlsx

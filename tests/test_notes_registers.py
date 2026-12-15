@@ -99,3 +99,80 @@ def test_the_rolling_correlation_uses_complete_months_only():
     month_end = navs.groupby(navs.index.to_period("M")).last().loc[:"2026-09"]
     r = month_end.pct_change().dropna().iloc[-36:]
     assert table["correlation"].iloc[-1] == pytest.approx(r[E].corr(r[B]))
+
+
+def test_a_quote_saved_after_the_order_executed_is_a_rule_7_departure(tmp_path):
+    from conftest import BD, EQ, contribution, order, write
+
+    from portfolio import ledger
+
+    late = order("2026-10-08", "16:00:00", EQ, "buy", 7, 10, bid="9.99", ask="10")
+    early = order("2026-10-08", "16:01:00", BD, "buy", 10, 3, bid="2.99", ask="3.01")
+    late[ledger.QUOTE_TIME_FIELD], early[ledger.QUOTE_TIME_FIELD] = "16:00:07", "16:00:50"
+    t = write(tmp_path / "transactions.csv", ledger.TRANSACTION_FIELDS + [ledger.QUOTE_TIME_FIELD], [late, early])
+    c = write(tmp_path / "contributions.csv", ledger.CONTRIBUTION_FIELDS,
+              [contribution("2026-10-08", "before 15:59:00", 100, "start")])  # fmt: skip
+    records = ledger.read(t, c)
+    assert ledger.late_quotes(records.orders) == [
+        "2026-10-08 16:00:00: bid and ask saved 7 seconds after the order executed (rule 7), transactions.csv line 2"]
+    quotes = metrics.late_quotes(records)
+    assert list(quotes["seconds"]) == [7] and list(quotes["price_at"]) == ["ask"]
+    issues = pd.DataFrame([{"date": pd.Timestamp("2026-10-08"), "sleeve": E, "side": "buy", "issue": metrics.QUOTE_AFTER}])
+    placed = pd.DataFrame([{"date": pd.Timestamp("2026-10-08"), "sleeve": E, "side": "buy", "rule": "4",
+                            "produced_by_rules": "yes"}])  # fmt: skip
+    row = metrics.departures(issues, placed, quotes=quotes).iloc[0]
+    assert row["rule"] == "7"
+    assert row["what_happened"] == ("The bid and ask of a purchase of the equity ETF were saved 7 seconds after the "
+                                    "trade executed, not before it was placed.")  # fmt: skip
+    assert row["consequence"] == ("Kept in the record as placed. The execution price equals the saved ask, and the "
+                                  "trade's half-spread is measured against that quote.")  # fmt: skip
+    # A ledger without the column, or a quote saved before the order, gives no such row.
+    t = write(tmp_path / "plain.csv", ledger.TRANSACTION_FIELDS,
+              [order("2026-10-08", "16:00:00", EQ, "buy", 7, 10), order("2026-10-08", "16:01:00", BD, "buy", 10, 3)])  # fmt: skip
+    assert ledger.late_quotes(ledger.read(t, c).orders) == [] and not len(metrics.late_quotes(ledger.read(t, c)))
+
+
+def _figures_of(path):
+    return notes.parse(path).figures
+
+
+@pytest.mark.skipif(not config.TRANSACTIONS.exists() or not config.CACHE_DIR.exists(),
+                    reason="needs the private ledger and the price cache")  # fmt: skip
+@pytest.mark.parametrize("month, day", [("2026-11", "2026-11-05"), ("2026-12", "2026-12-07")])
+def test_the_note_command_prints_the_figures_line_each_published_note_gives(month, day):
+    from datetime import date
+
+    from portfolio import __main__ as cli, ledger, prices
+
+    records = ledger.read()
+    navs = prices.navs_in_euro(prices.load(refresh=False))
+    line = cli.note_figures(records, navs, date.fromisoformat(day))
+    published = _figures_of(config.NOTES_DIR / f"{month}.md")
+    # Each note differs from the command's line in one place, written out here. November's note was written before
+    # trades were called trades. December's note counts eight departures, and the register holds a ninth, the
+    # equity purchase's bid and ask saved after it executed.
+    difference = {"2026-11": (" orders placed against ", " trades placed against "),
+                  "2026-12": ("Departures in 2026-12: 8.", "Departures in 2026-12: 9.")}[month]  # fmt: skip
+    assert published.count(difference[0]) == 1
+    assert line == published.replace(*difference)
+    assert notes.parse(config.NOTES_DIR / f"{month}.md").cycle_day == date.fromisoformat(day)
+
+
+def test_the_caption_of_the_departures_names_each_day_s_trades_in_plain_words():
+    from portfolio import site
+
+    day = pd.Timestamp
+    rows = [("2026-12-07", E, "called for by the rules and not placed"), ("2026-12-07", B, "called for by the rules and not placed"),
+            ("2026-12-08", E, metrics.MOVE_SALE), ("2026-12-08", B, metrics.MOVE_SALE),
+            ("2026-12-11", E, metrics.MOVE_PURCHASE_WITH_CASH), ("2026-12-11", B, metrics.MOVE_PURCHASE_WITH_CASH),
+            ("2026-12-11", E, metrics.LATE_CASH), ("2026-12-11", B, metrics.LATE_CASH),
+            ("2026-12-11", E, metrics.QUOTE_AFTER)]  # fmt: skip
+    compliance = pd.DataFrame([{"date": day(d), "sleeve": s, "side": "buy", "issue": i} for d, s, i in rows])
+    orders = pd.DataFrame([{"date": day(d), "sleeve": s, "rule": "move"} for d in ("2026-12-08", "2026-12-11") for s in (E, B)])
+    assert site._departures(compliance, orders) == (
+        "The equity and bond trades of 7 December 2026 were called for by the rules and not placed. "
+        "The equity and bond trades of 8 December 2026 sold both ETFs to move the portfolio to a new account. "
+        "The equity and bond trades of 11 December 2026 bought both ETFs again on the new account with the proceeds of "
+        "the sale. The equity and bond trades of 11 December 2026 were used to invest cash left by an earlier cycle day. "
+        "Rule 7 asks for the bid and ask quoted when a trade is placed. The equity trade of 11 December 2026 was placed "
+        "with its bid and ask saved after it executed. The record keeps every trade as it was placed.")

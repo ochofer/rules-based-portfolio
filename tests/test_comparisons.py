@@ -1,6 +1,7 @@
 """The comparisons, on invented net asset values and an invented rate."""
 
 import math
+import re
 from datetime import date
 
 import numpy as np
@@ -775,3 +776,61 @@ def test_the_ishares_fund_file_s_history_and_distributions(tmp_path):
         prices.parse_ishares_history(path, "EUR")
     assert prices.COMPARATOR_FEEDS["IE00B3F81409"] == ("ishares", "291773", "USD")
     assert prices.comparator_cache_name("IE00B3F81409") == "ishares/IE00B3F81409_fund.xml"
+
+
+@pytest.mark.skipif(not ledger.config.TRANSACTIONS.exists() or not ledger.config.CACHE_DIR.exists(),
+                    reason="needs the private ledger and the price cache")  # fmt: skip
+def test_a_comparator_whose_price_file_is_cut_short_is_n_a_alone_and_its_source_line_gives_its_last_day(tmp_path, monkeypatch):
+    import shutil
+
+    from portfolio import config, outputs, prices, site
+    from portfolio import formatting as fmt
+
+    out = tmp_path / "outputs"
+    shutil.copytree(config.OUTPUTS_DIR, out)
+    isin = references.comparator_funds().set_index("comparator").loc["lifestrategy_60", "isin"]
+    original = prices.load_comparator
+
+    def cut(code, refresh=False, *args, **kwargs):
+        values, currency = original(code, refresh, *args, **kwargs)
+        return (values.iloc[:-3] if code == isin else values), currency
+
+    monkeypatch.setattr(prices, "load_comparator", cut)
+    monkeypatch.setattr(config, "OUTPUTS_DIR", out)
+    outputs.build(refresh=False, out_dir=out)
+    page = site.build(out_dir=tmp_path).read_text(encoding="utf-8")
+    rows = pd.read_csv(out / "comparisons.csv", keep_default_na=False).set_index("comparator")
+    status = rows.loc["lifestrategy_60", "status"]
+    assert status.startswith("net asset values only to ")
+    assert rows.loc["lifestrategy_80", "status"] == "" and rows.loc["lifestrategy_80", "last_day"] != ""
+    line = re.search(r"Daily from [^<]*?six single funds, EUR", page).group(0)
+    assert f", LifeStrategy 60% Equity to {fmt.day_words(status.split()[-1])}," in line
+    # Its costs come from its factsheet, so the cost table keeps them and the build runs.
+    fees = pd.read_csv(out / "comparison_fees.csv")
+    assert {"lifestrategy_60", "lifestrategy_80"} <= set(fees["comparator"])
+
+
+@pytest.mark.skipif(not ledger.config.TRANSACTIONS.exists() or not ledger.config.CACHE_DIR.exists(),
+                    reason="needs the private ledger and the price cache")  # fmt: skip
+def test_an_etf_whose_price_file_is_cut_short_ends_the_record_on_its_last_day(tmp_path, monkeypatch):
+    import shutil
+
+    from portfolio import config, outputs, prices
+
+    out = tmp_path / "outputs"
+    shutil.copytree(config.OUTPUTS_DIR, out)
+    original = prices.load
+
+    def cut(*args, **kwargs):
+        series = dict(original(*args, **kwargs))
+        series["equity_usd"] = series["equity_usd"].iloc[:-1]
+        return series
+
+    monkeypatch.setattr(prices, "load", cut)
+    monkeypatch.setattr(config, "OUTPUTS_DIR", out)
+    last = cut(refresh=False)["equity_usd"].index.max()
+    outputs.build(refresh=False, out_dir=out)
+    daily = pd.read_csv(out / "portfolio_daily.csv")
+    assert daily["date"].max() == f"{last:%Y-%m-%d}"
+    row = daily[daily["date"] == daily["date"].max()].iloc[0]
+    assert all(pd.notna(row[c]) for c in ("growth_portfolio", "growth_reference_a", "growth_reference_b"))
