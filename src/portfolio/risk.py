@@ -185,7 +185,7 @@ KIDS = {
     config.EQUITY: (
         "ishares/IE00B6R52259_kid_en.pdf",
         "https://www.blackrock.com/nl/particuliere-beleggers/literature/kiid/"
-        "eu-priips-ishares-msci-acwi-ucits-etf-usd-acc-ie00b6r52259-en.pdf",
+        "eu-priips-ishares-msci-all-country-world-ucits-etf-usd-acc-ie00b6r52259-en.pdf",
     ),
     config.BONDS: ("vanguard/IE00BH04GL39_kid_en.pdf", "https://fund-docs.vanguard.com/ie00bh04gl39_priipskid_en.pdf"),
 }
