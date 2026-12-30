@@ -275,6 +275,47 @@ def print_pdf(page_path: Path = None, font: Path = None) -> Path:
     return out
 
 
+# The page's typeface, which the print loads from the cache so that it does not depend on the site at print time.
+FONT_URL = "https://www.carlohofer.com/assets/fonts/EBGaramond-var-latin.woff2"
+FONT_CACHE = "fonts/EBGaramond-var-latin.woff2"
+
+
+def moved_words(page_path: Path = None, pdf_path: Path = None) -> tuple:
+    """The words the page has and its PDF lacks, and the words the PDF has and the page lacks, each sorted."""
+    from collections import Counter
+
+    page_path = Path(page_path or config.ROOT / FOLDER / PAGE)
+    pdf_path = Path(pdf_path or page_path.with_name(PDF))
+    text, _ = quarterly.page_words(page_path.read_text(encoding="utf-8"))
+    printed = quarterly.pdf_words(pdf_path)
+    return sorted((Counter(text) - Counter(printed)).elements()), sorted((Counter(printed) - Counter(text)).elements())
+
+
+def keep_pdf_current(refresh: bool = False) -> str:
+    """After a build: when the guide's page no longer matches its PDF, as when a figure the guide quotes moves, print
+    the PDF again. When it cannot be printed here, stop with the words that moved, so that a page and a PDF that
+    disagree are never published. Returns a line for the build's output, empty when the PDF already matched."""
+    from . import prices
+
+    if not check():
+        return ""
+    page_path = config.ROOT / FOLDER / PAGE
+    pdf_path = page_path.with_name(PDF)
+    if pdf_path.exists():
+        new, old = moved_words(page_path, pdf_path)
+        moved = (f"the page reads {', '.join(new[:12]) or 'no other word'} where the PDF reads "
+                 f"{', '.join(old[:12]) or 'no other word'}")  # fmt: skip
+    else:
+        moved = f"{FOLDER}/{PDF} does not exist"
+    try:
+        print_pdf(page_path, prices.fetch(FONT_CACHE, FONT_URL, refresh))
+    except Exception as error:  # the printer not installed, the typeface not downloaded, or a print not kept
+        raise GuideError(f"the guide's page differs from its PDF: {moved}. The guide's PDF needs reprinting, and it "
+                         f"could not be printed here ({type(error).__name__}: {error}). Print it with python3 -m "
+                         "portfolio guide --print where the printer is installed, before publishing.") from error  # fmt: skip
+    return f"The guide's PDF was printed again: {moved}."
+
+
 def metadata_faults(path: Path) -> list:
     """The faults of the PDF's metadata: the page's title, the author and the printing tool, and no attached file or
     metadata stream. Internal links are kept as named destinations, the one entry the catalog's names may hold. It

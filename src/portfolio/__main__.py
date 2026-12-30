@@ -329,6 +329,12 @@ def cmd_build(args) -> int:
     page = site.build()
     print(f"Outputs as of {result['as_of']:%Y-%m-%d}: {len(result['files'])} files in outputs/.")
     print(f"Dashboard written to {page.relative_to(config.ROOT)}.")
+    # The guide's page quotes figures of the record, so its PDF is printed again when one of them moves.
+    from . import guide
+
+    reprinted = guide.keep_pdf_current(refresh=args.refresh)
+    if reprinted:
+        print(reprinted)
     return 0
 
 

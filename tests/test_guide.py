@@ -126,3 +126,41 @@ def test_the_dashboard_and_the_readme_link_to_the_guide():
     assert re.findall(r">([^<]+)</a>", menu) == ["Investment research", "Portfolio", "Publications", "Academic research"]
     edition = re.search(r"Edition of (\d{1,2} [A-Z][a-z]+ \d{4})", (GUIDE / guide.PAGE).read_text(encoding="utf-8"))
     assert edition and pd.Timestamp(edition.group(1)) <= pd.Timestamp.today()
+
+
+def test_a_figure_that_moves_on_the_guide_s_page_is_named_against_its_pdf(tmp_path):
+    page = (config.ROOT / guide.FOLDER / guide.PAGE).read_text(encoding="utf-8")
+    moved = tmp_path / guide.PAGE
+    moved.write_text(page.replace("Edition of", "Edition printed of", 1), encoding="utf-8")
+    new, old = guide.moved_words(moved, config.ROOT / guide.FOLDER / guide.PDF)
+    assert new == ["printed"] and old == []
+
+
+def test_the_build_leaves_a_guide_that_matches_its_pdf_and_prints_one_that_moved(monkeypatch):
+    from portfolio import prices
+
+    printed = []
+    monkeypatch.setattr(guide, "print_pdf", lambda page, font: printed.append((page, font)))
+    monkeypatch.setattr(prices, "fetch", lambda name, url, refresh: f"cache/{name}")
+    monkeypatch.setattr(guide, "check", lambda *a: [])
+    assert guide.keep_pdf_current() == "" and printed == []
+    monkeypatch.setattr(guide, "check", lambda *a: ["a fault"])
+    monkeypatch.setattr(guide, "moved_words", lambda *a: (["65"], ["64"]))
+    assert guide.keep_pdf_current() == "The guide's PDF was printed again: the page reads 65 where the PDF reads 64."
+    assert printed == [(config.ROOT / guide.FOLDER / guide.PAGE, f"cache/{guide.FONT_CACHE}")]
+
+
+def test_without_the_printer_the_build_stops_and_names_the_words_that_moved(monkeypatch):
+    from portfolio import prices
+
+    def missing(page, font):
+        raise ModuleNotFoundError("No module named 'playwright'")
+
+    monkeypatch.setattr(guide, "print_pdf", missing)
+    monkeypatch.setattr(prices, "fetch", lambda name, url, refresh: f"cache/{name}")
+    monkeypatch.setattr(guide, "check", lambda *a: ["a fault"])
+    monkeypatch.setattr(guide, "moved_words", lambda *a: (["65"], ["64"]))
+    with pytest.raises(guide.GuideError) as stopped:
+        guide.keep_pdf_current()
+    assert "the page reads 65 where the PDF reads 64" in str(stopped.value)
+    assert "The guide's PDF needs reprinting" in str(stopped.value) and "No module named 'playwright'" in str(stopped.value)

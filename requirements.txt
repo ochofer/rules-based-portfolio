@@ -3,3 +3,5 @@ pandas>=1.5
 pdfplumber>=0.10
 markdown>=3.4
 openpyxl>=3.0
+pikepdf>=8.0
+playwright>=1.40
