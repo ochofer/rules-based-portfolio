@@ -28,19 +28,19 @@ US stock market and of the developed markets outside the United States over
 January 2000 to December 2009 and over January 2010 to December 2024, the
 figures behind one sentence of the dashboard's Method view.
 
-On 19 November 2026 a third run was added, on the equity series as it stood until that day: the same test with
+A third run is on the equity series as it stood until 19 November 2026: the same test with
 the constructed series built at other settings of their two choices, the emerging markets' share of the equity series and the bond's maturity, on a grid of four
 shares and four maturities. It writes the worst fall of 70/30 and of 65/35 and the largest split within the
-limit at each pair, and it chooses nothing. Four rows were added the same day at a share of 4.0 per cent, MSCI's
-share of emerging markets in MSCI ACWI for 2002, at the grid's four maturities. Four more were added the same day,
+limit at each pair, and it chooses nothing. Four rows are at a share of 4.0 per cent, MSCI's
+share of emerging markets in MSCI ACWI for 2002, at the grid's four maturities. Four more are
 at 6.8 per cent, MSCI's share for 1997, and the run finds with the test's own functions the share at which the
 worst fall of 70/30 equals the limit, with the bond at 7 years and at 6.7. The two
 tables are the record of the test as it stood until 19 November 2026.
 
-A fourth run, added on 19 November 2026, sets the deciding series beside two series
+A fourth run sets the deciding series beside two series
 built on MSCI's indices in euro, with the same bonds, band rule and months: MSCI's regional returns at the same
 weights, net and gross of the tax on dividends, and MSCI ACWI, the index the equity ETF tracks, with the weights it
-had in each month. It chooses nothing. A fifth, added on 20 November 2026, gives
+had in each month. It chooses nothing. A fifth gives
 the deciding series with the bond at 5, 6.7, 7 and 9 years.
 
 A sixth, added with rule 11, gives the deciding series at other weights by region: the
@@ -120,10 +120,10 @@ FIRST_MONTH, LAST_MONTH = "1999-01", "2025-12"
 REGION_WEIGHTS = os.path.join(ROOT, "mandate", "allocation_check_regions.csv")
 REGIONS = (("North America", "north_america"), ("Europe", "europe"), ("Japan", "japan"),
            ("Asia Pacific ex Japan", "asia_pacific_ex_japan"), ("Emerging markets", "emerging"))
-# The bond's maturities, added on 20 November 2026.
+# The bond's maturities.
 MATURITIES = (5.0, 6.7, 7.0, 9.0)  # the bond's maturity as a setting of the deciding series, in years
 FALL_SPLITS = (0.65, 0.70, 0.75)   # the splits whose worst fall the comparison gives
-# The comparison, added on 19 November 2026: the same test on MSCI's indices in euro. The
+# The comparison: the same test on MSCI's indices in euro. The
 # look-through's four MSCI regions and the index that prices each, Europe and Middle East by MSCI Europe, and MSCI ACWI,
 # the index the equity ETF tracks, with the weights it had in each month.
 MSCI_REGIONS = (("North America", "990200", "MSCI North America"), ("Europe and Middle East", "990500", "MSCI Europe"),
@@ -150,25 +150,25 @@ NORTH_AMERICA_SCAN = (0.55, 0.80, 0.0005)  # North America's weight from 55 to 8
 MSCI_URL = ("https://app2.msci.com/products/service/index/indexmaster/getLevelDataForGraph?currency_symbol=EUR"
             "&index_variant={variant}&start_date=19981231&end_date=20251231&data_frequency=END_OF_MONTH"
             "&index_codes={code}")
-# The history of the comparisons, its two tables added on 10 November 2026: 70/30
+# The history of the comparisons, its two tables: 70/30
 # against three comparators on the test's own series, by calendar year, over the two periods of US_PERIODS and over
 # rolling windows of ten calendar years.
 HISTORY_TARGET = 0.70
 HISTORY_COMPARATORS = (("100/0", "global", 1.00), ("60/40", "global", 0.60), ("the US stock market at 70/30", "united_states", 0.70))
 WINDOW_YEARS = 10
-# The gap between the 100/0 and the 40/60 split, added on 18 November 2026: its
+# The gap between the 100/0 and the 40/60 split: its
 # standard error and 95 per cent interval from a circular block bootstrap of the two splits' paired months, with a
 # fixed seed so that a run reproduces them.
 GAP_BLOCK_MONTHS = 12
 GAP_DRAWS = 9999
 GAP_SEED = 20261119
-# The run at other settings, added on 19 November 2026: a grid, and
+# The run at other settings: a grid, and
 # four rows at a share of 4.0 per cent, MSCI's share of emerging markets in MSCI ACWI for 2002, 3.98 per cent (MSCI,
 # Emerging Markets: A 20-year Perspective, 2008, p. 22), at the grid's maturities.
 SETTINGS_EMERGING_SHARES = (0.0, 0.05, 0.10, 0.15)
 SETTINGS_BOND_MATURITIES = (5.0, 6.7, 7.0, 9.0)
 SETTINGS_SOURCED_SHARE = 0.04
-# Four more rows, added on 19 November 2026: MSCI's share for 1997, 6.83 per cent,
+# Four more rows: MSCI's share for 1997, 6.83 per cent,
 # at 6.8 per cent. The worst fall of 2000 to 2003 lies between MSCI's two years, and the share at which 70/30's
 # worst fall equals the limit is found by bisection at the test's maturity and at the bond fund's duration.
 SETTINGS_SOURCED_SHARE_1997 = 0.068
@@ -1213,10 +1213,10 @@ def main():
     # The gap between the 100/0 and the 40/60 split that the Method view sets beside its own standard error.
     split_gap(returns).to_csv(os.path.join(ROOT, "mandate", "allocation_check_split_gap.csv"), index=False,
                               float_format="%.6f", lineterminator="\n")
-    # The test as it stood until 19 November 2026, at other settings of its series, added on 19 November 2026.
+    # The test as it stood until 19 November 2026, at other settings of its series.
     settings_grid().to_csv(os.path.join(ROOT, "mandate", "allocation_check_settings.csv"), index=False,
                            float_format="%.6f", lineterminator="\n")
-    # The share at which 70/30 meets the limit, added on 19 November 2026.
+    # The share at which 70/30 meets the limit.
     turning_shares().to_csv(os.path.join(ROOT, "mandate", "allocation_check_settings_turning.csv"), index=False,
                             float_format="%.6f", lineterminator="\n")
     print("")

@@ -36,10 +36,10 @@ def test_the_values_in_the_text_are_computed_from_the_committed_files():
     low, high = split_gap["gap_lower_95"] * 100, split_gap["gap_upper_95"] * 100
     _, html = _section()
     assert f"mean yearly return is {error:.1f} percentage points" in html
-    assert f"the 100/0 and the 40/60 split on the same history is {gap:.1f} points" in html
-    assert (f"which redraws the 27 years 9,999 times in blocks of 12 months, gives the gap a standard error of "
-            f"{gap_error:.1f} points and a 95 per cent interval from {low:+.1f} to {high:+.1f} points a year, an interval "
-            "that includes zero, so 27 years do not fix the sign of the gap.").replace("-", "\u2212") in html
+    assert (f"which redraws the 27 years 9,999 times in blocks of 12 months, no difference in growth per year between "
+            f"the 100/0 and the 40/60 split on the same history is detected at the 5 per cent level ({gap:.1f} points, "
+            f"standard error {gap_error:.1f}, 95 per cent interval {low:+.1f} to {high:+.1f} points a year, the table "
+            "under ").replace("-", "\u2212") in html
     assert low < 0 < high
     assert "was corrected" not in html and "The rules and the split are unchanged." not in html
     assert "by the author of this page" in html and "by the same author" not in html
